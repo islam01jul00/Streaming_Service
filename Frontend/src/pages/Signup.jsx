@@ -7,28 +7,31 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAuthForm } from "@/hooks/use-auth-form";
 import { useI18n } from "@/hooks/use-i18n";
 import { signUp } from "@/lib/api";
+import { MIN_PASSWORD_LENGTH } from "@/lib/limits";
 
 export function Signup() {
   const { t } = useI18n();
   const { user } = useAuth();
   const { state } = useLocation();
-  const { handleSubmit, submitting, error } = useAuthForm(signUp);
+  const { formProps, submitting, error, errorFor } = useAuthForm(signUp);
 
   if (user) return <Navigate to={state?.from ?? "/"} replace />;
 
   return (
     <AuthLayout title={t("signUpTitle")}>
-      <form onSubmit={handleSubmit} className="grid gap-5">
+      <form {...formProps} className="grid gap-5">
         <FormError>{error}</FormError>
         <Field
           label={t("username")}
           name="username"
+          error={errorFor("username")}
           autoComplete="username"
           required
         />
         <Field
           label={t("email")}
           name="email"
+          error={errorFor("email")}
           type="email"
           dir="ltr"
           autoComplete="email"
@@ -37,6 +40,9 @@ export function Signup() {
         <PasswordField
           label={t("password")}
           name="password"
+          error={errorFor("password")}
+          hint={t("passwordHint")}
+          minLength={MIN_PASSWORD_LENGTH}
           autoComplete="new-password"
           required
         />

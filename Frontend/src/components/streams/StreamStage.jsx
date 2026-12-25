@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Course } from "@/components/brand/Course";
 import { Terrain } from "@/components/brand/Terrain";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,21 @@ import { cn } from "@/lib/utils";
 
 // The player is larger than the rest of the page, so only fetched for a broadcast
 const LiveVideo = lazy(() =>
-  import("@/components/streams/LiveVideo").then((module) => ({
-    default: module.LiveVideo,
-  })),
+  import("@/components/streams/LiveVideo").then(
+    (module) => ({ default: module.LiveVideo }),
+    () => ({ default: PlayerNotLoaded }),
+  ),
 );
+
+/** Stands in for a player that could not be fetched. */
+function PlayerNotLoaded({ onState }) {
+  useEffect(() => {
+    onState("not-loaded");
+    return () => onState("waiting");
+  }, [onState]);
+
+  return null;
+}
 
 // A leg drawing itself, and then its control filling in
 const COURSE_LEG_MS = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -27,6 +38,7 @@ const describe = (live, video, owner) => {
       : ["viewerWaitingTitle", "viewerWaitingBody"];
   }
   if (video === "unsupported") return ["videoFailedTitle", "unsupported"];
+  if (video === "not-loaded") return ["videoFailedTitle", "playerNotLoaded"];
   if (video === "failed") {
     return [
       "videoFailedTitle",
@@ -83,6 +95,12 @@ export function StreamStage({ stream, pictureReady, owner = false }) {
             <p className="display text-2xl text-primary">{t(title)}</p>
             <p>{t(body)}</p>
           </div>
+          {/* Only a new page fetches a missing file again, or its new version */}
+          {live && video === "not-loaded" && (
+            <Button onClick={() => window.location.reload()}>
+              {t("tryAgain")}
+            </Button>
+          )}
           {live && video === "failed" && (
             <Button onClick={() => setAttempt((current) => current + 1)}>
               {t("tryAgain")}

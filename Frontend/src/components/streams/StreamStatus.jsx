@@ -19,7 +19,7 @@ export function StatusLabel({ status, className }) {
   return status === "live" ? (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-md bg-live px-2.5 py-0.5 font-bold text-live-foreground",
+        "inline-flex items-center gap-2 rounded-md bg-live px-2.5 py-0.5 font-bold text-live-foreground forced-colors:border",
         className,
       )}
     >

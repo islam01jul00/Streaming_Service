@@ -328,7 +328,7 @@ The system has no cards. Content sits on the ground between rules. Framed surfac
 - **Copy field:** a value in the mono face, always left to right, with a 96px copy action behind a dividing rule. The key and any address containing it are covered by twelve dots until revealed, and a changed key is covered again.
 
 ### Navigation
-- **Top bar:** logo and page link at the start; language, theme and account at the end; a purple rule beneath. The current page is purple with a 4px underline. Below 640px, a signed-in user finds language and theme in the account menu instead, so the bar fits a 320px screen.
+- **Top bar:** logo and page link at the start; language, theme and account at the end; a purple rule beneath. The current page is purple with a 4px underline. Below 640px, a signed-in user finds language and theme in the account menu instead, so the bar fits a 320px screen. On a phone held sideways (`sideways`: at least 40rem wide, at most 30rem tall) the watch page puts the name beside the picture, and the sign-in pages keep form and map side by side (`split`).
 - **Logo:** two uneven rings around a dot (a hill seen from above, and a signal spreading), beside the name in display lettering in the current language.
 - **Menu:** 44px items that take the tint and purple when highlighted.
 - **Toasts:** at the bottom centre, on the raised ground.

@@ -3,8 +3,11 @@ import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/hooks/use-i18n";
 
-/** A labelled input. `note` sits beside the label, `hint` below the input. */
-export function Field({ label, note, hint, error, ...props }) {
+/**
+ * A labelled input. `note` sits beside the label, `hint` below the input until
+ * an `error` replaces it, and `control` on top of the input.
+ */
+export function Field({ label, note, hint, error, control, ...props }) {
   const id = useId();
   const description = error || hint;
 
@@ -18,16 +21,21 @@ export function Field({ label, note, hint, error, ...props }) {
           <span className="text-base text-muted-foreground">{note}</span>
         )}
       </div>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={description ? `${id}-description` : undefined}
-        {...props}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={description ? `${id}-description` : undefined}
+          {...props}
+        />
+        {control}
+      </div>
       {description && (
         <p
           id={`${id}-description`}
-          className={error ? "text-destructive" : "text-muted-foreground"}
+          className={
+            error ? "font-semibold text-destructive" : "text-muted-foreground"
+          }
         >
           {description}
         </p>
@@ -36,25 +44,17 @@ export function Field({ label, note, hint, error, ...props }) {
   );
 }
 
-export function PasswordField({ label, ...props }) {
-  const id = useId();
+export function PasswordField(props) {
   const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const Icon = visible ? EyeOff : Eye;
 
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="font-semibold">
-        {label}
-      </label>
-      <div className="relative">
-        <Input
-          id={id}
-          type={visible ? "text" : "password"}
-          dir="ltr"
-          className="pr-12"
-          {...props}
-        />
+    <Field
+      type={visible ? "text" : "password"}
+      dir="ltr"
+      className="pr-12"
+      control={
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
@@ -63,7 +63,8 @@ export function PasswordField({ label, ...props }) {
         >
           <Icon className="size-5" aria-hidden="true" />
         </button>
-      </div>
-    </div>
+      }
+      {...props}
+    />
   );
 }

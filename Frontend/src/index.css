@@ -25,6 +25,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Phones on their side: too short to stack things */
+@custom-variant sideways {
+  @media (min-width: 40rem) and (max-height: 30rem) {
+    @slot;
+  }
+}
+/* Where words and map stand side by side */
+@custom-variant split {
+  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --font-sans:
     "Sofia Sans Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
@@ -161,12 +174,14 @@
   .map-edge {
     --slant: 0px;
   }
-  @media (min-width: 64rem) {
-    .map-edge {
+  .map-edge {
+    @variant split {
       --slant: 110px;
       background: var(--course);
     }
-    .map-edge > * {
+  }
+  .map-edge > * {
+    @variant split {
       margin-inline-start: 2px;
     }
   }

@@ -177,6 +177,15 @@ export const messages = {
     errorEMAIL_TAKEN: "هذا البريد مسجّل من قبل. جرّب تسجيل الدخول.",
     errorUSERNAME_TAKEN: "اسم المستخدم محجوز. اختر اسمًا آخر.",
     errorNetwork: "تعذّر الوصول إلى الخادم. تحقق من اتصالك ثم حاول مجددًا.",
+    playerNotLoaded: "تعذّر تحميل مشغّل الفيديو. تحقق من اتصالك ثم حاول مجددًا.",
+    pageBrokenTitle: "تعذّر عرض الصفحة",
+    pageBrokenBody: "تحقق من اتصالك ثم أعد التحميل. إن تكرر الخطأ فحاول لاحقًا.",
+    reload: "إعادة التحميل",
+    fieldRequired: "املأ هذا الحقل.",
+    emailInvalid: "اكتب البريد كاملًا، مثل name@example.com",
+    urlInvalid: "اكتب رابطًا كاملًا يبدأ بـ https://",
+    passwordHint: "8 خانات على الأقل",
+    errorPASSWORD_TOO_SHORT: "استخدم 8 خانات على الأقل.",
     errorUnknown: "حدث خطأ غير متوقع. حاول مجددًا.",
 
     accountTitle: "حسابي",
@@ -367,6 +376,17 @@ export const messages = {
     errorUSERNAME_TAKEN: "This username is taken. Choose another.",
     errorNetwork:
       "Couldn't reach the server. Check your connection, then try again.",
+    playerNotLoaded:
+      "The video player couldn't load. Check your connection, then try again.",
+    pageBrokenTitle: "Couldn't show this page",
+    pageBrokenBody:
+      "Check your connection, then reload. If it keeps happening, try again later.",
+    reload: "Reload",
+    fieldRequired: "Fill in this field.",
+    emailInvalid: "Enter the full address, like name@example.com",
+    urlInvalid: "Enter a full link that starts with https://",
+    passwordHint: "At least 8 characters",
+    errorPASSWORD_TOO_SHORT: "Use at least 8 characters.",
     errorUnknown: "Something went wrong. Try again.",
 
     accountTitle: "Account",

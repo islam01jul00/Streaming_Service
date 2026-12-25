@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useI18n } from "@/hooks/use-i18n";
 import { renameStream } from "@/lib/api";
 import { MAX_NAME_LENGTH } from "@/lib/limits";
@@ -12,6 +13,9 @@ export function StreamName({ stream, onChange }) {
   const { t, streamName } = useI18n();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const { validate, clearError, errorFor } = useFieldErrors();
+  const errorId = useId();
+  const error = errorFor("name");
   const [saving, setSaving] = useState(false);
   const editButtonRef = useRef(null);
   const wasEditing = useRef(false);
@@ -24,6 +28,8 @@ export function StreamName({ stream, onChange }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!validate(event.currentTarget)) return;
+
     const name = draft.trim();
     if (name === stream.name) {
       setEditing(false);
@@ -46,12 +52,17 @@ export function StreamName({ stream, onChange }) {
   if (editing) {
     return (
       <form
+        noValidate
         onSubmit={handleSubmit}
+        onChange={clearError}
         onKeyDown={(event) => event.key === "Escape" && setEditing(false)}
         className="flex w-full max-w-2xl flex-wrap gap-2"
       >
         <Input
           autoFocus
+          name="name"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           required
           pattern=".*\S.*"
           maxLength={MAX_NAME_LENGTH}
@@ -66,6 +77,11 @@ export function StreamName({ stream, onChange }) {
         <Button variant="ghost" onClick={() => setEditing(false)}>
           {t("cancel")}
         </Button>
+        {error && (
+          <p id={errorId} className="w-full font-semibold text-destructive">
+            {error}
+          </p>
+        )}
       </form>
     );
   }

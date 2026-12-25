@@ -42,12 +42,13 @@ export function WatchStream() {
   };
 
   return (
-    // As wide as fits with the name still in view below the video
-    <div className="mx-auto max-w-[min(80rem,calc((100dvh-15rem)*16/9))] px-4 py-4 max-lg:max-w-4xl sm:px-6 sm:py-6">
+    // As wide as fits with the name still in view below the video, or beside it
+    // on a phone held sideways
+    <div className="mx-auto sideways:grid sideways:max-w-none! sideways:grid-cols-[min(62%,calc((100dvh-6rem)*16/9))_minmax(0,1fr)] sideways:gap-6 max-w-[min(80rem,calc((100dvh-15rem)*16/9))] px-4 py-4 max-lg:max-w-4xl sm:px-6 sm:py-6">
       <StreamStage stream={stream} pictureReady={hasPicture} />
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-x-10 gap-y-5">
+      <div className="mt-5 flex sideways:mt-0 sideways:content-start flex-wrap items-start justify-between gap-x-10 gap-y-5">
         <div className="min-w-0 max-w-3xl">
-          <h1 className="display text-4xl break-words text-primary sm:text-5xl">
+          <h1 className="display text-4xl break-words text-primary sm:text-5xl sideways:text-3xl">
             {streamName(stream)}
           </h1>
           <StatusLabel status={stream.status} className="mt-2" />

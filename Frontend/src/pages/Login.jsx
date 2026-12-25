@@ -12,18 +12,19 @@ export function Login() {
   const { t } = useI18n();
   const { user } = useAuth();
   const { state } = useLocation();
-  const { handleSubmit, submitting, error } = useAuthForm(signIn);
+  const { formProps, submitting, error, errorFor } = useAuthForm(signIn);
 
   // Also what happens after signing in: back to where they were going
   if (user) return <Navigate to={state?.from ?? "/"} replace />;
 
   return (
     <AuthLayout title={t("signInTitle")}>
-      <form onSubmit={handleSubmit} className="grid gap-5">
+      <form {...formProps} className="grid gap-5">
         <FormError>{error}</FormError>
         <Field
           label={t("email")}
           name="email"
+          error={errorFor("email")}
           type="email"
           dir="ltr"
           autoComplete="email"
@@ -32,6 +33,7 @@ export function Login() {
         <PasswordField
           label={t("password")}
           name="password"
+          error={errorFor("password")}
           autoComplete="current-password"
           required
         />

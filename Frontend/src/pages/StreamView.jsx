@@ -73,7 +73,7 @@ export function StreamView() {
       </div>
 
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="grid content-start gap-5">
+        <div className="grid content-start gap-5 sideways:max-w-[calc((100dvh-1rem)*16/9)]">
           <StreamStage stream={stream} pictureReady={hasPicture} owner />
           {live && (
             <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">

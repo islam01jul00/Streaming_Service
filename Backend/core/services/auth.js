@@ -5,7 +5,18 @@ const { HttpError } = require("../errors");
 
 const { JWT_SECRET } = require("../config/secrets");
 
+// Only for new accounts, so people with shorter passwords can still sign in
+const MIN_PASSWORD_LENGTH = 8;
+
 const signup = async (username, email, password) => {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    throw new HttpError(
+      400,
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      "PASSWORD_TOO_SHORT",
+    );
+  }
+
   const existingUser = await User.findOne({ where: { email } });
 
   if (existingUser) {

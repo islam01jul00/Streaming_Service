@@ -319,3 +319,10 @@ export function drawTerrain(
     context.fill();
   }
 }
+
+/** The same map as an image, for browsers with `OffscreenCanvas`. */
+export function renderTerrain(options) {
+  const canvas = new OffscreenCanvas(1, 1);
+  drawTerrain(canvas, options);
+  return canvas.transferToImageBitmap();
+}

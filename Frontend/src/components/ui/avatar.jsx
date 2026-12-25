@@ -5,7 +5,7 @@ export function UserAvatar({ user, className }) {
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "flex size-10 shrink-0 overflow-hidden rounded-full bg-primary text-primary-foreground",
+        "flex size-10 shrink-0 overflow-hidden rounded-full bg-primary text-primary-foreground forced-colors:border",
         className,
       )}
     >

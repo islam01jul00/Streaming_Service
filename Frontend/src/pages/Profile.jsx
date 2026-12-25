@@ -4,6 +4,7 @@ import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { useAuth } from "@/hooks/use-auth";
+import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useI18n } from "@/hooks/use-i18n";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { updateUserProfile } from "@/lib/api";
@@ -12,12 +13,15 @@ export function Profile() {
   const { t } = useI18n();
   const { user, updateUser } = useAuth();
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? "");
+  const { validate, clearError, errorFor } = useFieldErrors();
   const [saving, setSaving] = useState(false);
 
   usePageTitle(t("accountTitle"));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!validate(event.currentTarget)) return;
+
     setSaving(true);
     try {
       const updated = await updateUserProfile({ avatarUrl: avatarUrl.trim() });
@@ -42,7 +46,12 @@ export function Profile() {
 
       <section className={section}>
         <h2 className="display text-2xl">{t("pictureTitle")}</h2>
-        <form onSubmit={handleSubmit} className="grid gap-5">
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          onChange={clearError}
+          className="grid gap-5"
+        >
           {/* Previews the address as it is typed */}
           <UserAvatar
             user={{ ...user, avatarUrl: avatarUrl.trim() }}
@@ -51,6 +60,8 @@ export function Profile() {
           <Field
             label={t("pictureLabel")}
             hint={t("pictureHint")}
+            error={errorFor("avatarUrl")}
+            name="avatarUrl"
             type="url"
             dir="ltr"
             placeholder="https://example.com/me.jpg"

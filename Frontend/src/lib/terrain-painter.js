@@ -1,18 +1,33 @@
-import { drawTerrain } from "@/lib/terrain";
+import { drawTerrain, renderTerrain } from "@/lib/terrain";
 
-const canUseWorker =
+const canPaintLater =
   typeof Worker !== "undefined" &&
   typeof OffscreenCanvas !== "undefined" &&
   typeof ImageBitmapRenderingContext !== "undefined";
 
 let worker;
+let workerFailed = false;
 let current = null;
 // Kept here rather than in the worker, so abandoned maps are never drawn
 const queue = [];
 
-const next = () => {
-  current = queue.shift() ?? null;
-  if (current) worker.postMessage(current.options);
+const start = (job) => {
+  current = job;
+  if (!job) return;
+  if (!workerFailed) getWorker().postMessage(job.options);
+  // One at a time, so the page can respond in between
+  else setTimeout(() => finish(renderTerrain(job.options)));
+};
+
+const finish = (bitmap) => {
+  const { canvas, abandoned } = current;
+  if (!abandoned) {
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
+  }
+  bitmap.close();
+  start(queue.shift());
 };
 
 const getWorker = () => {
@@ -20,15 +35,12 @@ const getWorker = () => {
     worker = new Worker(new URL("./terrain.worker.js", import.meta.url), {
       type: "module",
     });
-    worker.onmessage = ({ data: bitmap }) => {
-      const { canvas, abandoned } = current;
-      if (!abandoned) {
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        canvas.getContext("bitmaprenderer").transferFromImageBitmap(bitmap);
-      }
-      bitmap.close();
-      next();
+    worker.onmessage = ({ data: bitmap }) => finish(bitmap);
+    // Its file did not arrive: draw on the page instead
+    worker.onerror = () => {
+      worker.terminate();
+      workerFailed = true;
+      start(current);
     };
   }
   return worker;
@@ -39,15 +51,14 @@ const getWorker = () => {
  * function that abandons it, leaving the canvas as it was.
  */
 export function paintTerrain(canvas, options) {
-  if (!canUseWorker) {
+  if (!canPaintLater) {
     drawTerrain(canvas, options);
     return () => {};
   }
 
   const job = { canvas, options, abandoned: false };
-  getWorker();
-  queue.push(job);
-  if (!current) next();
+  if (current) queue.push(job);
+  else start(job);
 
   return () => {
     job.abandoned = true;

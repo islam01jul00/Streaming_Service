@@ -18,7 +18,7 @@ function Notice() {
     visible && (
       <p
         role="status"
-        className="bg-destructive px-4 py-2 text-center font-semibold text-background"
+        className="bg-destructive px-4 py-2 text-center font-semibold text-background forced-colors:border-b"
       >
         {t("offline")}
       </p>
