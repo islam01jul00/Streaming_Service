@@ -39,12 +39,16 @@ export function refreshSocketUser() {
 export function subscribeToStreamEvents({
   onCreated,
   onStatusChanged,
+  onRenamed,
+  onViewers,
   onReconnect,
 }) {
   const sock = getSocket();
   const handlers = Object.entries({
     "stream:created": onCreated,
     "stream:status_changed": onStatusChanged,
+    "stream:renamed": onRenamed,
+    "stream:viewers": onViewers,
     connect: onReconnect,
   }).filter(([, handler]) => handler);
 
@@ -53,15 +57,22 @@ export function subscribeToStreamEvents({
 }
 
 /**
- * Follow one stream's status, signed in or not
+ * Follow one stream, signed in or not. This is also what counts as watching it.
  */
-export function watchStream(id, { onStatusChanged, onReconnect }) {
+export function watchStream(
+  id,
+  { onStatusChanged, onRenamed, onViewers, onReconnect },
+) {
   const sock = getSocket();
   const watch = () => sock.emit("stream:watch", id);
+  const ifThisStream = (handler) => (event) =>
+    event.id === id && handler(event);
 
   if (sock.connected) watch();
   const unsubscribe = subscribeToStreamEvents({
-    onStatusChanged: (updated) => updated.id === id && onStatusChanged(updated),
+    onStatusChanged: ifThisStream(onStatusChanged),
+    onRenamed: ifThisStream(onRenamed),
+    onViewers: ifThisStream(onViewers),
     onReconnect: () => {
       // Join first, so no change is missed between the two
       watch();

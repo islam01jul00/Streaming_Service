@@ -1,148 +1,89 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/components/auth-provider";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { updateUserProfile } from "@/lib/api";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Save, User } from "lucide-react";
+import { UserAvatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { useAuth } from "@/hooks/use-auth";
+import { useI18n } from "@/hooks/use-i18n";
+import { usePageTitle } from "@/hooks/use-page-title";
+import { updateUserProfile } from "@/lib/api";
 
 export function Profile() {
+  const { t } = useI18n();
   const { user, updateUser } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    avatarUrl: "",
-    username: "",
-    email: "",
-  });
+  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? "");
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setFormData({
-        avatarUrl: user.avatarUrl || "",
-        username: user.username || "",
-        email: user.email || "",
-      });
-    }
-  }, [user]);
+  usePageTitle(t("accountTitle"));
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSaving(true);
     try {
-      const updatedUser = await updateUserProfile({
-        avatarUrl: formData.avatarUrl,
-      });
-      updateUser(updatedUser.user);
-      toast.success("Profile updated successfully");
+      const updated = await updateUserProfile({ avatarUrl: avatarUrl.trim() });
+      updateUser(updated.user);
+      toast.success(t("pictureSaved"));
     } catch (error) {
-      toast.error(error.message || "Failed to update profile");
+      // An expired session is handled by the auth provider
+      if (error.status !== 401) toast.error(t("pictureFailed"));
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
   };
 
-  if (!user) return null;
+  const section =
+    "grid gap-x-10 gap-y-5 border-t border-primary py-8 md:grid-cols-[14rem_minmax(0,1fr)]";
 
   return (
-    <div className="container mx-auto py-10 px-4 max-w-2xl">
-      <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle>Profile Settings</CardTitle>
-          <CardDescription>
-            Manage your account settings and profile information.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex flex-col items-center space-y-4 mb-6">
-              <Avatar className="h-24 w-24 ring-2 ring-primary/20">
-                <AvatarImage src={formData.avatarUrl} alt={user.username} />
-                <AvatarFallback className="text-2xl bg-primary/10 text-primary">
-                  {user.username?.[0]?.toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-center">
-                <h3 className="font-medium text-lg">{user.username}</h3>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
+      <h1 className="display mb-8 text-5xl text-primary">
+        {t("accountTitle")}
+      </h1>
+
+      <section className={section}>
+        <h2 className="display text-2xl">{t("pictureTitle")}</h2>
+        <form onSubmit={handleSubmit} className="grid gap-5">
+          {/* Previews the address as it is typed */}
+          <UserAvatar
+            user={{ ...user, avatarUrl: avatarUrl.trim() }}
+            className="size-24 text-4xl"
+          />
+          <Field
+            label={t("pictureLabel")}
+            hint={t("pictureHint")}
+            type="url"
+            dir="ltr"
+            placeholder="https://example.com/me.jpg"
+            value={avatarUrl}
+            onChange={(event) => setAvatarUrl(event.target.value)}
+          />
+          <div>
+            <Button type="submit" disabled={saving}>
+              {t(saving ? "saving" : "save")}
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section className={section}>
+        <h2 className="display text-2xl">{t("detailsTitle")}</h2>
+        <div className="grid gap-5">
+          <dl className="grid gap-4">
+            {[
+              [t("username"), user.username],
+              [t("email"), user.email],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="text-lg font-semibold break-all">
+                  <bdi>{value}</bdi>
+                </dd>
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="avatarUrl">Avatar URL</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="avatarUrl"
-                  name="avatarUrl"
-                  placeholder="https://example.com/avatar.jpg"
-                  value={formData.avatarUrl}
-                  onChange={handleChange}
-                />
-              </div>
-              <p className="text-[0.8rem] text-muted-foreground">
-                Enter a URL for your profile picture.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                name="username"
-                value={formData.username}
-                disabled
-                className="bg-muted/50"
-              />
-              <p className="text-[0.8rem] text-muted-foreground">
-                Username cannot be changed.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                value={formData.email}
-                disabled
-                className="bg-muted/50"
-              />
-              <p className="text-[0.8rem] text-muted-foreground">
-                Email cannot be changed.
-              </p>
-            </div>
-
-            <div className="flex justify-end pt-4">
-              <Button type="submit" disabled={loading}>
-                {loading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save Changes
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+            ))}
+          </dl>
+          <p className="text-muted-foreground">{t("detailsHint")}</p>
+        </div>
+      </section>
     </div>
   );
 }

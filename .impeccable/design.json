@@ -1,0 +1,834 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T12:31:04+02:00",
+  "title": "Design System: أثير (Atheer)",
+  "extensions": {
+    "colorMeta": {
+      "course": {
+        "role": "primary",
+        "displayName": "Course Purple",
+        "canonical": "#6a1fb0",
+        "tonalRamp": [
+          "oklch(15% 0.104 301)",
+          "oklch(26% 0.166 301)",
+          "oklch(38% 0.208 301)",
+          "oklch(49% 0.208 301)",
+          "oklch(61% 0.187 301)",
+          "oklch(72% 0.135 301)",
+          "oklch(84% 0.083 301)",
+          "oklch(95% 0.042 301)"
+        ]
+      },
+      "course-strong": {
+        "role": "primary",
+        "displayName": "Deep Course",
+        "canonical": "#531390",
+        "tonalRamp": [
+          "oklch(15% 0.091 300)",
+          "oklch(26% 0.146 300)",
+          "oklch(38% 0.182 300)",
+          "oklch(49% 0.182 300)",
+          "oklch(61% 0.164 300)",
+          "oklch(72% 0.118 300)",
+          "oklch(84% 0.073 300)",
+          "oklch(95% 0.036 300)"
+        ]
+      },
+      "on-course": {
+        "role": "neutral",
+        "displayName": "On Course",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "tint": {
+        "role": "primary",
+        "displayName": "Course Tint",
+        "canonical": "#f4eefa",
+        "tonalRamp": [
+          "oklch(15% 0.009 308)",
+          "oklch(26% 0.014 308)",
+          "oklch(38% 0.017 308)",
+          "oklch(49% 0.017 308)",
+          "oklch(61% 0.015 308)",
+          "oklch(72% 0.011 308)",
+          "oklch(84% 0.007 308)",
+          "oklch(95% 0.003 308)"
+        ]
+      },
+      "live": {
+        "role": "secondary",
+        "displayName": "Live Orange",
+        "canonical": "#c94000",
+        "tonalRamp": [
+          "oklch(15% 0.091 38)",
+          "oklch(26% 0.146 38)",
+          "oklch(38% 0.183 38)",
+          "oklch(49% 0.183 38)",
+          "oklch(61% 0.164 38)",
+          "oklch(72% 0.119 38)",
+          "oklch(84% 0.073 38)",
+          "oklch(95% 0.037 38)"
+        ]
+      },
+      "on-live": {
+        "role": "neutral",
+        "displayName": "On Live",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "control-flag": {
+        "role": "secondary",
+        "displayName": "Control-Flag Orange",
+        "canonical": "#f26a1b",
+        "tonalRamp": [
+          "oklch(15% 0.093 45)",
+          "oklch(26% 0.149 45)",
+          "oklch(38% 0.186 45)",
+          "oklch(49% 0.186 45)",
+          "oklch(61% 0.167 45)",
+          "oklch(72% 0.121 45)",
+          "oklch(84% 0.074 45)",
+          "oklch(95% 0.037 45)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Red",
+        "canonical": "#b3202e",
+        "tonalRamp": [
+          "oklch(15% 0.090 23)",
+          "oklch(26% 0.145 23)",
+          "oklch(38% 0.181 23)",
+          "oklch(49% 0.181 23)",
+          "oklch(61% 0.163 23)",
+          "oklch(72% 0.118 23)",
+          "oklch(84% 0.072 23)",
+          "oklch(95% 0.036 23)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Map Ground",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "popover": {
+        "role": "neutral",
+        "displayName": "Raised Ground",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#211a2b",
+        "tonalRamp": [
+          "oklch(15% 0.017 303)",
+          "oklch(26% 0.027 303)",
+          "oklch(38% 0.033 303)",
+          "oklch(49% 0.033 303)",
+          "oklch(61% 0.030 303)",
+          "oklch(72% 0.022 303)",
+          "oklch(84% 0.013 303)",
+          "oklch(95% 0.007 303)"
+        ]
+      },
+      "quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "#625770",
+        "tonalRamp": [
+          "oklch(15% 0.021 305)",
+          "oklch(26% 0.033 305)",
+          "oklch(38% 0.042 305)",
+          "oklch(49% 0.042 305)",
+          "oklch(61% 0.038 305)",
+          "oklch(72% 0.027 305)",
+          "oklch(84% 0.017 305)",
+          "oklch(95% 0.008 305)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Fine Rule",
+        "canonical": "#d9cee6",
+        "tonalRamp": [
+          "oklch(15% 0.017 306)",
+          "oklch(26% 0.028 306)",
+          "oklch(38% 0.035 306)",
+          "oklch(49% 0.035 306)",
+          "oklch(61% 0.031 306)",
+          "oklch(72% 0.023 306)",
+          "oklch(84% 0.014 306)",
+          "oklch(95% 0.007 306)"
+        ]
+      },
+      "field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule",
+        "canonical": "#8d7fa0",
+        "tonalRamp": [
+          "oklch(15% 0.026 304)",
+          "oklch(26% 0.041 304)",
+          "oklch(38% 0.051 304)",
+          "oklch(49% 0.051 304)",
+          "oklch(61% 0.046 304)",
+          "oklch(72% 0.033 304)",
+          "oklch(84% 0.021 304)",
+          "oklch(95% 0.010 304)"
+        ]
+      },
+      "map-thicket": {
+        "role": "tertiary",
+        "displayName": "Thicket Green",
+        "canonical": "#a8c47c",
+        "tonalRamp": [
+          "oklch(15% 0.050 126)",
+          "oklch(26% 0.081 126)",
+          "oklch(38% 0.101 126)",
+          "oklch(49% 0.101 126)",
+          "oklch(61% 0.091 126)",
+          "oklch(72% 0.066 126)",
+          "oklch(84% 0.040 126)",
+          "oklch(95% 0.020 126)"
+        ]
+      },
+      "map-open": {
+        "role": "tertiary",
+        "displayName": "Open-Land Yellow",
+        "canonical": "#facc54",
+        "tonalRamp": [
+          "oklch(15% 0.072 88)",
+          "oklch(26% 0.116 88)",
+          "oklch(38% 0.144 88)",
+          "oklch(49% 0.144 88)",
+          "oklch(61% 0.130 88)",
+          "oklch(72% 0.094 88)",
+          "oklch(84% 0.058 88)",
+          "oklch(95% 0.029 88)"
+        ]
+      },
+      "map-water": {
+        "role": "tertiary",
+        "displayName": "Marsh Blue",
+        "canonical": "#78b8e2",
+        "tonalRamp": [
+          "oklch(15% 0.045 238)",
+          "oklch(26% 0.071 238)",
+          "oklch(38% 0.089 238)",
+          "oklch(49% 0.089 238)",
+          "oklch(61% 0.080 238)",
+          "oklch(72% 0.058 238)",
+          "oklch(84% 0.036 238)",
+          "oklch(95% 0.018 238)"
+        ]
+      },
+      "map-contour": {
+        "role": "tertiary",
+        "displayName": "Contour Brown",
+        "canonical": "#b5713f",
+        "tonalRamp": [
+          "oklch(15% 0.054 55)",
+          "oklch(26% 0.087 55)",
+          "oklch(38% 0.108 55)",
+          "oklch(49% 0.108 55)",
+          "oklch(61% 0.097 55)",
+          "oklch(72% 0.070 55)",
+          "oklch(84% 0.043 55)",
+          "oklch(95% 0.022 55)"
+        ]
+      },
+      "map-path": {
+        "role": "tertiary",
+        "displayName": "Path Black",
+        "canonical": "#2a2433",
+        "tonalRamp": [
+          "oklch(15% 0.014 303)",
+          "oklch(26% 0.023 303)",
+          "oklch(38% 0.028 303)",
+          "oklch(49% 0.028 303)",
+          "oklch(61% 0.026 303)",
+          "oklch(72% 0.019 303)",
+          "oklch(84% 0.011 303)",
+          "oklch(95% 0.006 303)"
+        ]
+      },
+      "night-course": {
+        "role": "primary",
+        "displayName": "Course Purple, night",
+        "canonical": "#c79bf5",
+        "tonalRamp": [
+          "oklch(15% 0.067 306)",
+          "oklch(26% 0.107 306)",
+          "oklch(38% 0.133 306)",
+          "oklch(49% 0.133 306)",
+          "oklch(61% 0.120 306)",
+          "oklch(72% 0.087 306)",
+          "oklch(84% 0.053 306)",
+          "oklch(95% 0.027 306)"
+        ]
+      },
+      "night-course-strong": {
+        "role": "primary",
+        "displayName": "Deep Course, night",
+        "canonical": "#dabcfb",
+        "tonalRamp": [
+          "oklch(15% 0.046 306)",
+          "oklch(26% 0.073 306)",
+          "oklch(38% 0.092 306)",
+          "oklch(49% 0.092 306)",
+          "oklch(61% 0.083 306)",
+          "oklch(72% 0.060 306)",
+          "oklch(84% 0.037 306)",
+          "oklch(95% 0.018 306)"
+        ]
+      },
+      "night-on-course": {
+        "role": "neutral",
+        "displayName": "On Course, night",
+        "canonical": "#22103a",
+        "tonalRamp": [
+          "oklch(15% 0.039 300)",
+          "oklch(26% 0.062 300)",
+          "oklch(38% 0.078 300)",
+          "oklch(49% 0.078 300)",
+          "oklch(61% 0.070 300)",
+          "oklch(72% 0.051 300)",
+          "oklch(84% 0.031 300)",
+          "oklch(95% 0.016 300)"
+        ]
+      },
+      "night-tint": {
+        "role": "primary",
+        "displayName": "Course Tint, night",
+        "canonical": "#2b213b",
+        "tonalRamp": [
+          "oklch(15% 0.024 301)",
+          "oklch(26% 0.039 301)",
+          "oklch(38% 0.049 301)",
+          "oklch(49% 0.049 301)",
+          "oklch(61% 0.044 301)",
+          "oklch(72% 0.032 301)",
+          "oklch(84% 0.019 301)",
+          "oklch(95% 0.010 301)"
+        ]
+      },
+      "night-live": {
+        "role": "secondary",
+        "displayName": "Live Orange, night",
+        "canonical": "#ff8a4c",
+        "tonalRamp": [
+          "oklch(15% 0.081 47)",
+          "oklch(26% 0.129 47)",
+          "oklch(38% 0.161 47)",
+          "oklch(49% 0.161 47)",
+          "oklch(61% 0.145 47)",
+          "oklch(72% 0.105 47)",
+          "oklch(84% 0.064 47)",
+          "oklch(95% 0.032 47)"
+        ]
+      },
+      "night-on-live": {
+        "role": "neutral",
+        "displayName": "On Live, night",
+        "canonical": "#2b0f00",
+        "tonalRamp": [
+          "oklch(15% 0.027 51)",
+          "oklch(26% 0.044 51)",
+          "oklch(38% 0.055 51)",
+          "oklch(49% 0.055 51)",
+          "oklch(61% 0.049 51)",
+          "oklch(72% 0.036 51)",
+          "oklch(84% 0.022 51)",
+          "oklch(95% 0.011 51)"
+        ]
+      },
+      "night-danger": {
+        "role": "tertiary",
+        "displayName": "Danger Red, night",
+        "canonical": "#ff9099",
+        "tonalRamp": [
+          "oklch(15% 0.067 16)",
+          "oklch(26% 0.107 16)",
+          "oklch(38% 0.134 16)",
+          "oklch(49% 0.134 16)",
+          "oklch(61% 0.121 16)",
+          "oklch(72% 0.087 16)",
+          "oklch(84% 0.054 16)",
+          "oklch(95% 0.027 16)"
+        ]
+      },
+      "night-background": {
+        "role": "neutral",
+        "displayName": "Map Ground, night",
+        "canonical": "#1b1525",
+        "tonalRamp": [
+          "oklch(15% 0.016 301)",
+          "oklch(26% 0.026 301)",
+          "oklch(38% 0.032 301)",
+          "oklch(49% 0.032 301)",
+          "oklch(61% 0.029 301)",
+          "oklch(72% 0.021 301)",
+          "oklch(84% 0.013 301)",
+          "oklch(95% 0.006 301)"
+        ]
+      },
+      "night-popover": {
+        "role": "neutral",
+        "displayName": "Raised Ground, night",
+        "canonical": "#251d33",
+        "tonalRamp": [
+          "oklch(15% 0.021 300)",
+          "oklch(26% 0.034 300)",
+          "oklch(38% 0.042 300)",
+          "oklch(49% 0.042 300)",
+          "oklch(61% 0.038 300)",
+          "oklch(72% 0.027 300)",
+          "oklch(84% 0.017 300)",
+          "oklch(95% 0.008 300)"
+        ]
+      },
+      "night-foreground": {
+        "role": "neutral",
+        "displayName": "Ink, night",
+        "canonical": "#f4effa",
+        "tonalRamp": [
+          "oklch(15% 0.008 306)",
+          "oklch(26% 0.012 306)",
+          "oklch(38% 0.016 306)",
+          "oklch(49% 0.016 306)",
+          "oklch(61% 0.014 306)",
+          "oklch(72% 0.010 306)",
+          "oklch(84% 0.006 306)",
+          "oklch(95% 0.003 306)"
+        ]
+      },
+      "night-quiet": {
+        "role": "neutral",
+        "displayName": "Quiet Ink, night",
+        "canonical": "#b9acc9",
+        "tonalRamp": [
+          "oklch(15% 0.022 306)",
+          "oklch(26% 0.035 306)",
+          "oklch(38% 0.043 306)",
+          "oklch(49% 0.043 306)",
+          "oklch(61% 0.039 306)",
+          "oklch(72% 0.028 306)",
+          "oklch(84% 0.017 306)",
+          "oklch(95% 0.009 306)"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Fine Rule, night",
+        "canonical": "#43365a",
+        "tonalRamp": [
+          "oklch(15% 0.031 300)",
+          "oklch(26% 0.050 300)",
+          "oklch(38% 0.063 300)",
+          "oklch(49% 0.063 300)",
+          "oklch(61% 0.056 300)",
+          "oklch(72% 0.041 300)",
+          "oklch(84% 0.025 300)",
+          "oklch(95% 0.013 300)"
+        ]
+      },
+      "night-field-rule": {
+        "role": "neutral",
+        "displayName": "Field Rule, night",
+        "canonical": "#8a7ba1",
+        "tonalRamp": [
+          "oklch(15% 0.030 303)",
+          "oklch(26% 0.047 303)",
+          "oklch(38% 0.059 303)",
+          "oklch(49% 0.059 303)",
+          "oklch(61% 0.053 303)",
+          "oklch(72% 0.038 303)",
+          "oklch(84% 0.024 303)",
+          "oklch(95% 0.012 303)"
+        ]
+      },
+      "night-map-thicket": {
+        "role": "tertiary",
+        "displayName": "Thicket Green, night",
+        "canonical": "#344a2f",
+        "tonalRamp": [
+          "oklch(15% 0.026 140)",
+          "oklch(26% 0.042 140)",
+          "oklch(38% 0.052 140)",
+          "oklch(49% 0.052 140)",
+          "oklch(61% 0.047 140)",
+          "oklch(72% 0.034 140)",
+          "oklch(84% 0.021 140)",
+          "oklch(95% 0.010 140)"
+        ]
+      },
+      "night-map-open": {
+        "role": "tertiary",
+        "displayName": "Open-Land Yellow, night",
+        "canonical": "#685220",
+        "tonalRamp": [
+          "oklch(15% 0.037 85)",
+          "oklch(26% 0.059 85)",
+          "oklch(38% 0.073 85)",
+          "oklch(49% 0.073 85)",
+          "oklch(61% 0.066 85)",
+          "oklch(72% 0.048 85)",
+          "oklch(84% 0.029 85)",
+          "oklch(95% 0.015 85)"
+        ]
+      },
+      "night-map-water": {
+        "role": "tertiary",
+        "displayName": "Marsh Blue, night",
+        "canonical": "#345c7c",
+        "tonalRamp": [
+          "oklch(15% 0.035 244)",
+          "oklch(26% 0.055 244)",
+          "oklch(38% 0.069 244)",
+          "oklch(49% 0.069 244)",
+          "oklch(61% 0.062 244)",
+          "oklch(72% 0.045 244)",
+          "oklch(84% 0.028 244)",
+          "oklch(95% 0.014 244)"
+        ]
+      },
+      "night-map-contour": {
+        "role": "tertiary",
+        "displayName": "Contour Brown, night",
+        "canonical": "#7d553c",
+        "tonalRamp": [
+          "oklch(15% 0.033 53)",
+          "oklch(26% 0.052 53)",
+          "oklch(38% 0.065 53)",
+          "oklch(49% 0.065 53)",
+          "oklch(61% 0.059 53)",
+          "oklch(72% 0.042 53)",
+          "oklch(84% 0.026 53)",
+          "oklch(95% 0.013 53)"
+        ]
+      },
+      "night-map-path": {
+        "role": "tertiary",
+        "displayName": "Path Black, night",
+        "canonical": "#8f84a3",
+        "tonalRamp": [
+          "oklch(15% 0.024 301)",
+          "oklch(26% 0.038 301)",
+          "oklch(38% 0.047 301)",
+          "oklch(49% 0.047 301)",
+          "oklch(61% 0.043 301)",
+          "oklch(72% 0.031 301)",
+          "oklch(84% 0.019 301)",
+          "oklch(95% 0.009 301)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The dashboard band's title from 1280px up."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and a stream's name on its own pages."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "The list heading, message-page titles and broadcast figures."
+      },
+      "dialog-title": {
+        "displayName": "Dialog title",
+        "purpose": "Dialogs only, in ink."
+      },
+      "subsection": {
+        "displayName": "Subsection",
+        "purpose": "Settings and account sections, and the message under a stream's map."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Stream names in the list."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, links, field labels, navigation and list headings."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Addresses and keys, always left to right."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 24px 60px -16px rgb(33 26 43 / 0.45)",
+        "purpose": "Dialogs, over a rgb(27 21 37 / 0.65) scrim."
+      },
+      {
+        "name": "menu",
+        "value": "0 16px 40px -12px rgb(33 26 43 / 0.35)",
+        "purpose": "The account menu."
+      },
+      {
+        "name": "toast",
+        "value": "0px 4px 12px rgba(0, 0, 0, 0.1)",
+        "purpose": "Toasts, from the Sonner default."
+      }
+    ],
+    "motion": [
+      {
+        "name": "course-leg",
+        "value": "stroke-dashoffset 900ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A leg drawing itself when its step is observed."
+      },
+      {
+        "name": "course-punch",
+        "value": "scale 300ms 500ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The control's centre filling in as its leg arrives."
+      },
+      {
+        "name": "await-control",
+        "value": "2.4s ease-in-out infinite",
+        "purpose": "The next control thickening from 3.5 to 7px and back."
+      },
+      {
+        "name": "video-reveal",
+        "value": "opacity 500ms",
+        "purpose": "The video covering the map, 1100ms after the picture arrives for the owner."
+      },
+      {
+        "name": "video-controls",
+        "value": "opacity 200ms",
+        "purpose": "Controls leaving while a stream plays with sound on a fine pointer."
+      },
+      {
+        "name": "control-state",
+        "value": "150ms",
+        "purpose": "Button colour changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms, one iteration, no delay",
+        "purpose": "Applied to every CSS animation and transition under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next thing to do. One per group.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">إدارة البث</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 8px; font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 600; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; background: var(--course); color: var(--on-course); } .ds-btn-primary:enabled:hover { background: var(--course-strong); } .ds-btn-primary:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; } .ds-btn-primary:disabled { cursor: not-allowed; opacity: 0.55; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The second choice beside a primary button.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">نسخ رابط المشاهدة</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 8px; font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 600; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; border: 2px solid var(--course); background: var(--background); color: var(--course); } .ds-btn-outline:enabled:hover { background: var(--tint); } .ds-btn-outline:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; } .ds-btn-outline:disabled { cursor: not-allowed; opacity: 0.55; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Cancelling, switching language and other light actions.",
+      "html": "<button class=\"ds-btn-ghost\" type=\"button\">إلغاء</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 8px; font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 600; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; background: transparent; color: var(--course); } .ds-btn-ghost:enabled:hover { background: var(--tint); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; } .ds-btn-ghost:disabled { cursor: not-allowed; opacity: 0.55; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Confirms a deletion. Fills red only on hover.",
+      "html": "<button class=\"ds-btn-destructive\" type=\"button\">حذف البث</button>",
+      "css": ".ds-btn-destructive { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 8px; font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 600; cursor: pointer; transition: color 150ms, background-color 150ms, border-color 150ms; border: 2px solid var(--danger); background: var(--background); color: var(--danger); } .ds-btn-destructive:enabled:hover { background: var(--danger); color: var(--background); } .ds-btn-destructive:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; } .ds-btn-destructive:disabled { cursor: not-allowed; opacity: 0.55; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, hint below, with an edge strong enough to see.",
+      "html": "<div class=\"ds-field\" dir=\"rtl\"><label for=\"ds-name\">اسم البث</label><input id=\"ds-name\" placeholder=\"سهرة الألعاب\"></div>",
+      "css": ".ds-field { display: grid; gap: 6px; width: 20rem; max-width: 100%; color: var(--foreground); font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; } .ds-field label { font-weight: 600; } .ds-field input { box-sizing: border-box; width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--field-rule); border-radius: 8px; background: var(--background); color: var(--foreground); font: inherit; caret-color: var(--course); transition: border-color 150ms; } .ds-field input::placeholder { color: var(--quiet); opacity: 1; } .ds-field input:hover { border-color: var(--course); } .ds-field input:focus-visible { border-color: var(--course); outline: 2px solid var(--course); outline-offset: 0; }"
+    },
+    {
+      "name": "Copy Field",
+      "kind": "input",
+      "refersTo": "copy-field",
+      "description": "A value to paste into other software, left to right in both languages.",
+      "html": "<div class=\"ds-copy\" dir=\"ltr\"><code>rtmp://localhost/live</code><button type=\"button\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg><span>نسخ</span></button></div>",
+      "css": ".ds-copy { display: flex; align-items: stretch; width: 23rem; max-width: 100%; min-height: 48px; overflow: hidden; border: 1px solid var(--field-rule); border-radius: 8px; color: var(--foreground); } .ds-copy code { flex: 1; min-width: 0; align-self: center; padding: 8px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Red Hat Mono Variable', ui-monospace, monospace; font-size: 0.875rem; user-select: all; } .ds-copy button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 96px; flex-shrink: 0; border: 0; border-left: 1px solid var(--field-rule); background: transparent; color: var(--course); font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 600; cursor: pointer; } .ds-copy button:hover { background: var(--tint); } .ds-copy button:focus-visible { outline: 3px solid var(--course); outline-offset: -3px; }"
+    },
+    {
+      "name": "Live Label",
+      "kind": "chip",
+      "refersTo": "live-label",
+      "description": "The only place orange appears. Sits below the stream's name.",
+      "html": "<span class=\"ds-live\" dir=\"rtl\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M1 1h14v14H1z\" fill=\"#fff\"/><path d=\"M15 1v14H1z\" fill=\"#f26a1b\"/><path d=\"M1 1h14v14H1z\" fill=\"none\" stroke=\"currentColor\"/></svg>مباشر</span>",
+      "css": ".ds-live { display: inline-flex; align-items: center; gap: 8px; padding: 2px 10px; border-radius: 6px; background: var(--live); color: var(--on-live); font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-weight: 700; }"
+    },
+    {
+      "name": "Page Link",
+      "kind": "nav",
+      "description": "The top bar's link, shown as the current page.",
+      "html": "<nav class=\"ds-nav\" dir=\"rtl\"><a href=\"#\" aria-current=\"page\">بثوثي</a></nav>",
+      "css": ".ds-nav { display: flex; height: 64px; border-bottom: 1px solid var(--course); background: var(--background); font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; } .ds-nav a { display: flex; align-items: center; box-sizing: border-box; height: 100%; padding: 4px 4px 0; border-bottom: 4px solid transparent; color: var(--foreground); font-weight: 600; text-decoration: none; } .ds-nav a:hover, .ds-nav a[aria-current=page] { color: var(--course); } .ds-nav a[aria-current=page] { border-color: var(--course); } .ds-nav a:focus-visible { outline: 3px solid var(--course); outline-offset: 2px; }"
+    },
+    {
+      "name": "Broadcast Figures",
+      "kind": "custom",
+      "description": "Time on air and viewers, each with its meaning written below.",
+      "html": "<dl class=\"ds-figures\" dir=\"rtl\"><div><dt>على الهواء منذ</dt><dd dir=\"ltr\">0:00:23</dd></div><div><dt>يشاهدون الآن</dt><dd>1</dd></div></dl>",
+      "css": ".ds-figures { display: flex; gap: 32px; margin: 0; color: var(--foreground); font-family: 'Sofia Sans Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; } .ds-figures div { display: flex; flex-direction: column-reverse; } .ds-figures div + div { padding-inline-start: 32px; border-inline-start: 1px solid var(--rule); } .ds-figures dd { margin: 0; min-width: 7rem; text-align: right; color: var(--course); font-family: 'Sofia Sans Extra Condensed Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 2.25rem; font-stretch: 62.5%; font-weight: 800; line-height: 1.3; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Course",
+      "kind": "custom",
+      "description": "Signal observed, picture awaited. In the app it is drawn over the stream's terrain.",
+      "html": "<svg class=\"ds-course\" viewBox=\"0 0 400 240\" width=\"400\" height=\"240\" role=\"img\" aria-label=\"وصلت الإشارة، ونجهّز الصورة\"><path class=\"ds-course-halo\" d=\"M337.7 158.6L258.3 86.2\"/><path class=\"ds-course-run\" d=\"M337.7 158.6L258.3 86.2\"/><path class=\"ds-course-halo\" d=\"M236.7 85.1L155.3 145.3\"/><path class=\"ds-course-ahead\" d=\"M236.7 85.1L155.3 145.3\"/><path class=\"ds-course-halo\" d=\"M133.5 144.3L62.5 81.3\"/><path class=\"ds-course-ahead\" d=\"M133.5 144.3L62.5 81.3\"/><g transform=\"translate(348.0 168.0)\"><path class=\"ds-course-control\" d=\"M0 -12.65L11 7.15H-11Z\"/><text y=\"29\" text-anchor=\"middle\">جاهز</text></g><g transform=\"translate(248.0 76.8)\"><circle class=\"ds-course-control\" r=\"11\"/><circle class=\"ds-course-punch\" r=\"3.3\"/><text y=\"-20\" text-anchor=\"middle\">الإشارة</text></g><g transform=\"translate(144.0 153.6)\"><circle class=\"ds-course-control ds-course-next\" r=\"11\"/><text y=\"29\" text-anchor=\"middle\">الصورة</text></g><g transform=\"translate(52.0 72.0)\"><circle class=\"ds-course-control\" r=\"11\"/><circle class=\"ds-course-control\" r=\"6.38\"/><text y=\"-20\" text-anchor=\"middle\">المشاهدون</text></g></svg>",
+      "css": ".ds-course { display: block; max-width: 100%; height: auto; background: var(--background); } .ds-course path, .ds-course circle { fill: none; stroke: var(--course); stroke-width: 3.5; stroke-linejoin: round; } .ds-course .ds-course-halo { stroke: var(--background); stroke-width: 9; } .ds-course .ds-course-ahead { stroke-width: 2.5; stroke-dasharray: 3 7; stroke-linecap: round; } .ds-course .ds-course-control { fill: var(--background); } .ds-course .ds-course-punch { fill: var(--course); stroke: none; } .ds-course .ds-course-next { animation: ds-await 2.4s ease-in-out infinite; } .ds-course text { font-family: 'Sofia Sans Extra Condensed Variable', 'Noto Sans Arabic Variable', system-ui, sans-serif; font-size: 0.875rem; font-stretch: 75%; font-weight: 700; fill: var(--course); stroke: var(--background); stroke-width: 6; stroke-linejoin: round; paint-order: stroke; } @keyframes ds-await { 50% { stroke-width: 7; } } @media (prefers-reduced-motion: reduce) { .ds-course .ds-course-next { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Orienteering Map",
+    "overview": "Every stream is a place. Its id generates a piece of printed map (brown contours, dotted thicket, open yellow land, hatched marsh, dashed paths and boulders), so the same stream always has the same terrain, by day and by night. Over that terrain runs a purple course with four controls: ready, signal, picture, viewers. A leg is drawn only when that step has been observed, so the map reports the broadcast and never decorates it with hope.\n\nAround the map, the interface is as plain as a map's margin: flat ground, fine purple rules, tall condensed lettering and solid purple actions. The terrain supplies the colour and texture; controls and text stay quiet beside it. Orange appears at one moment, when a stream is live.\n\nArabic is the default and reads right to left; English is a full left-to-right design, not a translation laid over it. Day is the default theme and night is a full second palette. Both choices are made by the user and remembered.",
+    "keyCharacteristics": [
+      "Generated terrain, unique and constant per stream",
+      "One purple course whose legs are evidence, not promises",
+      "Tall condensed display lettering in Arabic and Latin",
+      "Flat surfaces divided by one-pixel rules",
+      "Orange reserved for live",
+      "Right-to-left and left-to-right as true mirrors"
+    ],
+    "rules": [
+      {
+        "name": "The Orange Means Live Rule",
+        "body": "Orange means a stream is live and nothing else. It is never a warning, a highlight, a hover state or an accent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Purple Acts Rule",
+        "body": "Purple is the course and all actions. The one exception is destroying something, which is red. Small utility icons (show, hide, close) may rest in quiet ink and turn purple on hover.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Maps Rule",
+        "body": "Every new colour is chosen for the day map and the night map together. Text on purple and on orange turns dark at night, so it always comes from `on-course` or `on-live`, never from a fixed white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Room for Marks Rule",
+        "body": "Large Arabic titles need more line height than Latin ones: 1.2 to 1.35, as set in the scale, never Tailwind's tighter defaults. Where a title is also cut to a number of lines, add 0.15em of block padding and cancel it with an equal negative margin, so the clipping edge clears the hamza above and the tails below. Check with a name such as «سهرة الألعاب مع نور».",
+        "section": "typography"
+      },
+      {
+        "name": "The Steady Figures Rule",
+        "body": "Figures that change use tabular numerals, and digits are Western in both languages, matching the clock and the addresses.",
+        "section": "typography"
+      },
+      {
+        "name": "The True Mirror Rule",
+        "body": "Both directions must mirror. Use logical start and end properties; reverse the course's reading direction, the slanted map edge and the arrows that point along the text. The terrain itself does not flip: it is a place.",
+        "section": "layout"
+      },
+      {
+        "name": "The Codes Stay Put Rule",
+        "body": "Addresses, keys, emails, passwords and the clock stay left to right in both languages, and so do the controls inside their fields.",
+        "section": "layout"
+      },
+      {
+        "name": "The Status Below Rule",
+        "body": "A status label sits below the stream's name, never above it. In the list it may take its own column after the name.",
+        "section": "layout"
+      },
+      {
+        "name": "The Printed Flat Rule",
+        "body": "If it stays on the page it has no shadow. Give it a rule, or nothing.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Observed Steps Rule",
+        "body": "The course never claims a step that was not observed. Signal needs a live status, picture needs actual video, and viewers need both a picture and a count above zero. People who arrive before the picture are waiting, not watching.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do seed the terrain with the stream's own id, so its map is the same everywhere it appears.",
+      "Do write the broadcast's state in words wherever the course or live label shows it.",
+      "Do check every screen in Arabic and English, by day and by night.",
+      "Do keep the 1.2 to 1.35 line heights on display text, and pad any display text that is clipped.",
+      "Do use the field rule, not the fine rule, for the edge of anything people type in.",
+      "Do keep the ground-coloured halo under any course line or label drawn on terrain."
+    ],
+    "donts": [
+      "Don't use orange for anything but live.",
+      "Don't draw a leg because a step is expected or usually follows; wait until it has been observed.",
+      "Don't put a status, category or small label above a name or title.",
+      "Don't use the map inks for buttons, text or status.",
+      "Don't mirror the terrain, the addresses or the clock.",
+      "Don't put a shadow on anything that stays on the page.",
+      "Don't wrap content in cards; divide it with rules."
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from "react";
+import { Pencil } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useI18n } from "@/hooks/use-i18n";
+import { renameStream } from "@/lib/api";
+import { MAX_NAME_LENGTH } from "@/lib/limits";
+
+/** The page heading, which its owner can edit in place. */
+export function StreamName({ stream, onChange }) {
+  const { t, streamName } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const editButtonRef = useRef(null);
+  const wasEditing = useRef(false);
+
+  // Give the focus back to the button that opened the form
+  useEffect(() => {
+    if (wasEditing.current && !editing) editButtonRef.current.focus();
+    wasEditing.current = editing;
+  }, [editing]);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const name = draft.trim();
+    if (name === stream.name) {
+      setEditing(false);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const updated = await renameStream(stream.id, name);
+      onChange({ name: updated.name });
+      setEditing(false);
+      toast.success(t("renamed"));
+    } catch {
+      toast.error(t("renameFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={(event) => event.key === "Escape" && setEditing(false)}
+        className="flex w-full max-w-2xl flex-wrap gap-2"
+      >
+        <Input
+          autoFocus
+          required
+          pattern=".*\S.*"
+          maxLength={MAX_NAME_LENGTH}
+          aria-label={t("nameLabel")}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          className="min-w-52 flex-1"
+        />
+        <Button type="submit" disabled={saving}>
+          {t(saving ? "saving" : "save")}
+        </Button>
+        <Button variant="ghost" onClick={() => setEditing(false)}>
+          {t("cancel")}
+        </Button>
+      </form>
+    );
+  }
+
+  return (
+    <div className="flex items-start gap-2">
+      <h1 className="display min-w-0 text-4xl break-words text-primary sm:text-5xl">
+        {streamName(stream)}
+      </h1>
+      <Button
+        ref={editButtonRef}
+        variant="ghost"
+        size="icon"
+        className="mt-1 sm:mt-2"
+        aria-label={t("rename")}
+        title={t("rename")}
+        onClick={() => {
+          setDraft(streamName(stream));
+          setEditing(true);
+        }}
+      >
+        <Pencil />
+      </Button>
+    </div>
+  );
+}

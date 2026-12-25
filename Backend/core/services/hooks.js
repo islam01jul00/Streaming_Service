@@ -33,6 +33,7 @@ const onPublish = async (streamKey) => {
 
   console.log(`[Hooks] Updating stream ${streamKey} status to LIVE`);
   stream.status = StreamStatus.LIVE;
+  stream.liveSince = new Date();
 
   await stream.save();
 
@@ -66,6 +67,7 @@ const onPublishDone = async (streamKey) => {
 
   console.log(`[Hooks] Updating stream ${streamKey} status to IDLE`);
   stream.status = StreamStatus.IDLE;
+  stream.liveSince = null;
 
   await stream.save();
 

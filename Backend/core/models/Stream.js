@@ -31,6 +31,11 @@ const Stream = sequelize.define(
       allowNull: false,
       defaultValue: StreamStatus.IDLE,
     },
+    // When the current broadcast started, or null while idle
+    liveSince: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     userId: {
       type: DataTypes.UUID,
       allowNull: false,

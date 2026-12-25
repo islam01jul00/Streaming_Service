@@ -1,80 +1,55 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { AuthContext } from "@/hooks/use-auth";
+import { useI18n } from "@/hooks/use-i18n";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api";
 import { refreshSocketUser } from "@/lib/socket";
-
-const AuthContext = createContext();
 
 // The token only holds the id and email, so the rest of the profile is kept
 // alongside it to survive a reload.
 const readStoredUser = () => {
+  const token = localStorage.getItem("token");
+  if (!token) return null;
+
   try {
-    return JSON.parse(localStorage.getItem("user"));
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    const stored = JSON.parse(localStorage.getItem("user"));
+    return stored?.id === payload.id ? { ...payload, ...stored } : payload;
   } catch {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     return null;
   }
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
-};
+export function AuthProvider({ children }) {
+  const { t } = useI18n();
+  const [user, setUser] = useState(readStoredUser);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem("token"));
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (token) {
-      try {
-        // Decode token to get user info (simple base64 decode of payload)
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        const stored = readStoredUser();
-        setUser(
-          stored?.id === payload.id ? { ...payload, ...stored } : payload,
-        );
-        localStorage.setItem("token", token);
-      } catch (error) {
-        console.error("Invalid token", error);
-        logout();
-      }
-    } else {
-      localStorage.removeItem("token");
-      setUser(null);
-    }
-    setLoading(false);
-  }, [token]);
-
-  const login = (newToken, newUser) => {
+  const login = (token, newUser) => {
     localStorage.setItem("user", JSON.stringify(newUser));
-    localStorage.setItem("token", newToken);
+    localStorage.setItem("token", token);
     refreshSocketUser();
-    setToken(newToken);
     setUser(newUser);
   };
 
-  const logout = () => {
-    setToken(null);
-    setUser(null);
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     refreshSocketUser();
-  };
+    setUser(null);
+  }, []);
 
   useEffect(() => {
     const handleSessionExpired = () => {
       logout();
-      toast.error("Your session has expired. Please sign in again.");
+      toast.error(t("sessionExpired"));
     };
 
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     return () =>
       window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
-  }, []);
+  }, [logout, t]);
 
   const updateUser = (userData) => {
     const next = { ...user, ...userData };
@@ -83,10 +58,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, token, login, logout, updateUser, loading }}
-    >
-      {!loading && children}
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
+      {children}
     </AuthContext.Provider>
   );
-};
+}

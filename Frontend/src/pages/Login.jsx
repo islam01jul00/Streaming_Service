@@ -1,90 +1,50 @@
-import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/components/auth-provider";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { FormError } from "@/components/layout/FormError";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toast } from "sonner";
-import { API_BASE_URL } from "@/lib/api";
+import { Field, PasswordField } from "@/components/ui/field";
+import { useAuth } from "@/hooks/use-auth";
+import { useAuthForm } from "@/hooks/use-auth-form";
+import { useI18n } from "@/hooks/use-i18n";
+import { signIn } from "@/lib/api";
 
 export function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const { state } = useLocation();
+  const { handleSubmit, submitting, error } = useAuthForm(signIn);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Sign in failed");
-      }
-
-      login(data.token, data.user);
-      toast.success("Signed in successfully");
-      navigate(from, { replace: true });
-    } catch (error) {
-      console.error("Login Error:", error);
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Also what happens after signing in: back to where they were going
+  if (user) return <Navigate to={state?.from ?? "/"} replace />;
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign In</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <label htmlFor="email">Email</label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="password">Password</label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
-            </Button>
-            <div className="text-center text-sm">
-              Don&apos;t have an account?{" "}
-              <Link to="/signup" className="underline">
-                Sign up
-              </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout title={t("signInTitle")}>
+      <form onSubmit={handleSubmit} className="grid gap-5">
+        <FormError>{error}</FormError>
+        <Field
+          label={t("email")}
+          name="email"
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          required
+        />
+        <PasswordField
+          label={t("password")}
+          name="password"
+          autoComplete="current-password"
+          required
+        />
+        <Button type="submit" className="min-h-12" disabled={submitting}>
+          {t(submitting ? "signingIn" : "signIn")}
+        </Button>
+      </form>
+      <p>
+        {t("noAccount")}{" "}
+        <Link to="/signup" state={state} className="text-link">
+          {t("signUpLink")}
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

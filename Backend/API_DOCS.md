@@ -30,25 +30,45 @@ Create a new live stream.
 
 ### Get All Streams
 
-Retrieve a list of all streams.
+Retrieve the signed-in user's streams, live ones first and then newest first.
 
 - **URL**: `/streams`
 - **Method**: `GET`
-- **Auth Required**: No
+- **Auth Required**: Yes
+- **Query Params**:
+  - `page` (number, optional): 1 by default.
+  - `limit` (number, optional): 10 by default.
 - **Success Response**:
   - **Code**: 200 OK
   - **Content**:
     ```json
-    [
-      {
-        "id": "string",
-        "key": "string",
-        "playbackKey": "string",
-        "status": "string", // "idle" or "live"
-        "createdAt": "date-string",
-        "updatedAt": "date-string"
+    {
+      "streams": [
+        {
+          "id": "string",
+          "key": "string",
+          "playbackKey": "string",
+          "name": "string",
+          "status": "string", // "idle" or "live"
+          "liveSince": "date-string", // null when idle
+          "viewers": 0,
+          "createdAt": "date-string",
+          "updatedAt": "date-string"
+        }
+      ],
+      "live_stream": {}, // the stream on air, whichever page it is on, or null
+      "pagination": {
+        "total_items": 0,
+        "total_pages": 0,
+        "current_page": 1,
+        "limit": 10
+      },
+      "dashboard": {
+        "total_streams": 0,
+        "live_streams": 0,
+        "idle_streams": 0
       }
-    ]
+    }
     ```
 
 ### Get Stream by ID
@@ -118,6 +138,46 @@ Delete a stream.
   - **Code**: 404 Not Found
   - **Code**: 409 Conflict (if stream is not IDLE)
 
+### Rename Stream
+
+- **URL**: `/streams/:id`
+- **Method**: `PATCH`
+- **Auth Required**: Yes, as the owner
+- **Request Body**: `{ "name": "string" }`, 1 to 100 characters
+- **Success Response**:
+  - **Code**: 200 OK
+  - **Content**: the stream
+- **Error Response**:
+  - **Code**: 400 Bad Request (`INVALID_NAME`)
+  - **Code**: 403 Forbidden (not the owner)
+  - **Code**: 404 Not Found
+
+### Reset Stream Key
+
+Replace the stream key. The old key stops working right away; the ID and playback key stay the same.
+
+- **URL**: `/streams/:id/reset-key`
+- **Method**: `POST`
+- **Auth Required**: Yes, as the owner
+- **Success Response**:
+  - **Code**: 200 OK
+  - **Content**: the stream, with its new `key`
+- **Error Response**:
+  - **Code**: 403 Forbidden (not the owner)
+  - **Code**: 404 Not Found
+  - **Code**: 409 Conflict (`STREAM_LIVE`, the stream is live)
+
+### Live Fields
+
+Streams returned by the endpoints above, except when creating one or fetching by key, also include:
+
+- `liveSince` (date string or null): when the current broadcast started.
+- `viewers` (number): how many connections have the stream open, not counting the owner's.
+
+### Error Codes
+
+Errors the frontend shows translated messages for carry a `code` beside `message`: `EMAIL_TAKEN`, `USERNAME_TAKEN`, `INVALID_CREDENTIALS`, `INVALID_NAME`, `STREAM_LIVE`.
+
 ## Internal Hooks (Nginx)
 
 These endpoints are used by the Nginx RTMP module to notify the backend of stream status changes.
@@ -158,6 +218,8 @@ Returns an HTML page with a video player for the specified stream.
 - **Method**: `GET`
 - **URL Params**:
   - `key` (string): The playback key (not the stream key).
+- **Query Params**:
+  - `lang` (string, optional): `ar` (default) or `en`.
 - **Success Response**:
   - **Code**: 200 OK
   - **Content**: HTML content
@@ -187,6 +249,19 @@ Sent to the owner and to everyone watching the stream when it goes live or idle.
     "id": "string",
     "name": "string",
     "status": "string", // "live" or "idle"
+    "liveSince": "date-string", // null when idle
     "updatedAt": "date-string"
   }
   ```
+
+#### `stream:renamed`
+
+Sent to the owner and to everyone watching the stream.
+
+- **Payload**: `{ "id": "string", "name": "string", "updatedAt": "date-string" }`
+
+#### `stream:viewers`
+
+Sent to the owner and to everyone watching the stream when the number of viewers changes.
+
+- **Payload**: `{ "id": "string", "viewers": 0 }`

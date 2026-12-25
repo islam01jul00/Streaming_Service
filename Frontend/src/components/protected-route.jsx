@@ -1,21 +1,12 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/components/auth-provider";
-import { RefreshCw } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 export function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
   if (!user) {
-    // Redirect to login page but save the current location they were trying to go to
+    // Remember where they were going, to return there after signing in
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

@@ -5,12 +5,41 @@ const { HttpError } = require("../errors");
 const { StreamStatus } = require("../enums");
 const socket = require("../utils/socket");
 
-const createStream = async (userId, name) => {
-  const timestamp = Date.now().toString(36);
+const MAX_NAME_LENGTH = 100;
 
-  const id = timestamp + crypto.randomBytes(8).toString("hex");
-  const key = timestamp + crypto.randomBytes(8).toString("hex");
-  const playbackKey = timestamp + crypto.randomBytes(8).toString("hex");
+const generateToken = () =>
+  Date.now().toString(36) + crypto.randomBytes(8).toString("hex");
+
+const parseName = (name) => {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+
+  if (!trimmed || trimmed.length > MAX_NAME_LENGTH) {
+    throw new HttpError(
+      400,
+      `Name must be between 1 and ${MAX_NAME_LENGTH} characters.`,
+      "INVALID_NAME",
+    );
+  }
+
+  return trimmed;
+};
+
+const getOwnedStream = async (userId, id) => {
+  const stream = await getStreamById(id);
+
+  if (stream.userId !== userId) {
+    throw new HttpError(403, "You are not authorized to change this stream.");
+  }
+
+  return stream;
+};
+
+const createStream = async (userId, rawName) => {
+  const name = rawName ? parseName(rawName) : undefined;
+
+  const id = generateToken();
+  const key = generateToken();
+  const playbackKey = generateToken();
 
   const stream = await Stream.create({
     id,
@@ -24,6 +53,40 @@ const createStream = async (userId, name) => {
   socket.emitCreated(stream);
 
   return stream;
+};
+
+const renameStream = async (userId, id, rawName) => {
+  const name = parseName(rawName);
+  const stream = await getOwnedStream(userId, id);
+
+  stream.name = name;
+  await stream.save();
+
+  socket.emitRenamed(stream);
+
+  return stream;
+};
+
+/**
+ * Replace the stream key. Only while idle: the ingest server reports the end of
+ * a broadcast by its key, so changing it mid-broadcast would leave the stream
+ * marked live for good.
+ */
+const resetStreamKey = async (userId, id) => {
+  await getOwnedStream(userId, id);
+
+  // The key is part of the primary key, which save() never updates. Checking
+  // the status here as well covers a broadcast that starts in between.
+  const [updated] = await Stream.update(
+    { key: generateToken() },
+    { where: { id, userId, status: StreamStatus.IDLE } },
+  );
+
+  if (!updated) {
+    throw new HttpError(409, "Stream is not idle.", "STREAM_LIVE");
+  }
+
+  return getStreamById(id);
 };
 
 const deleteStream = async (userId, id) => {
@@ -87,9 +150,15 @@ const getStreams = async (page = 1, limit = 10, userId = null) => {
     where.userId = userId;
   }
 
+  // Live first, so a broadcast in progress is always on the first page
+  const order = [
+    ["status", "DESC"],
+    ["createdAt", "DESC"],
+  ];
+
   const { count, rows } = await Stream.findAndCountAll({
     where,
-    order: [["createdAt", "DESC"]],
+    order,
     limit: parseInt(limit),
     offset: parseInt(offset),
   });
@@ -98,12 +167,19 @@ const getStreams = async (page = 1, limit = 10, userId = null) => {
     where: { ...where, status: StreamStatus.LIVE },
   });
 
+  // Shown above the list on every page, not only the one it is on
+  const live_stream = await Stream.findOne({
+    where: { ...where, status: StreamStatus.LIVE },
+    order,
+  });
+
   const idle_streams = await Stream.count({
     where: { ...where, status: StreamStatus.IDLE },
   });
 
   return {
     streams: rows,
+    live_stream,
     pagination: {
       total_items: count,
       total_pages: Math.ceil(count / limit),
@@ -120,6 +196,8 @@ const getStreams = async (page = 1, limit = 10, userId = null) => {
 
 module.exports = {
   createStream,
+  renameStream,
+  resetStreamKey,
   deleteStream,
   getStreamById,
   getStreamByKey,

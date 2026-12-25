@@ -1,32 +1,17 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { getSocket } from "@/lib/socket";
 
+const subscribe = (onChange) => {
+  const socket = getSocket();
+  socket.on("connect", onChange);
+  socket.on("disconnect", onChange);
+
+  return () => {
+    socket.off("connect", onChange);
+    socket.off("disconnect", onChange);
+  };
+};
+
 export function useSocketConnection() {
-  const [isConnected, setIsConnected] = useState(false);
-
-  useEffect(() => {
-    const socket = getSocket();
-
-    function onConnect() {
-      setIsConnected(true);
-    }
-
-    function onDisconnect() {
-      setIsConnected(false);
-    }
-
-    if (socket.connected) {
-      setIsConnected(true);
-    }
-
-    socket.on("connect", onConnect);
-    socket.on("disconnect", onDisconnect);
-
-    return () => {
-      socket.off("connect", onConnect);
-      socket.off("disconnect", onDisconnect);
-    };
-  }, []);
-
-  return isConnected;
+  return useSyncExternalStore(subscribe, () => getSocket().connected);
 }
