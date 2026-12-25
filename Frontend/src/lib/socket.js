@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import { API_BASE_URL } from "@/lib/api";
+import { readStored } from "@/lib/storage";
 
 let socket = null;
 
@@ -11,7 +12,7 @@ export function getSocket() {
 
   socket = io(API_BASE_URL, {
     // Read on every connection, so it follows signing in and out
-    auth: (done) => done({ token: localStorage.getItem("token") }),
+    auth: (done) => done({ token: readStored("token") }),
     reconnectionDelayMax: 5000,
   });
 
@@ -39,12 +40,16 @@ export function refreshSocketUser() {
 export function subscribeToStreamEvents({
   onCreated,
   onStatusChanged,
+  onRenamed,
+  onViewers,
   onReconnect,
 }) {
   const sock = getSocket();
   const handlers = Object.entries({
     "stream:created": onCreated,
     "stream:status_changed": onStatusChanged,
+    "stream:renamed": onRenamed,
+    "stream:viewers": onViewers,
     connect: onReconnect,
   }).filter(([, handler]) => handler);
 
@@ -53,15 +58,22 @@ export function subscribeToStreamEvents({
 }
 
 /**
- * Follow one stream's status, signed in or not
+ * Follow one stream, signed in or not. This is also what counts as watching it.
  */
-export function watchStream(id, { onStatusChanged, onReconnect }) {
+export function watchStream(
+  id,
+  { onStatusChanged, onRenamed, onViewers, onReconnect },
+) {
   const sock = getSocket();
   const watch = () => sock.emit("stream:watch", id);
+  const ifThisStream = (handler) => (event) =>
+    event.id === id && handler(event);
 
   if (sock.connected) watch();
   const unsubscribe = subscribeToStreamEvents({
-    onStatusChanged: (updated) => updated.id === id && onStatusChanged(updated),
+    onStatusChanged: ifThisStream(onStatusChanged),
+    onRenamed: ifThisStream(onRenamed),
+    onViewers: ifThisStream(onViewers),
     onReconnect: () => {
       // Join first, so no change is missed between the two
       watch();

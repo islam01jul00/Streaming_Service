@@ -1,99 +1,62 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "@/components/auth-provider";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { AuthLayout } from "@/components/layout/AuthLayout";
+import { FormError } from "@/components/layout/FormError";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toast } from "sonner";
-import { API_BASE_URL } from "@/lib/api";
+import { Field, PasswordField } from "@/components/ui/field";
+import { useAuth } from "@/hooks/use-auth";
+import { useAuthForm } from "@/hooks/use-auth-form";
+import { useI18n } from "@/hooks/use-i18n";
+import { signUp } from "@/lib/api";
+import { MAX_USERNAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/limits";
 
 export function Signup() {
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const { t } = useI18n();
+  const { user } = useAuth();
+  const { state } = useLocation();
+  const { formProps, submitting, error, errorFor } = useAuthForm(signUp);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Signup failed");
-      }
-
-      login(data.token, data.user);
-      toast.success("Account created successfully");
-      navigate("/");
-    } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (user) return <Navigate to={state?.from ?? "/"} replace />;
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign Up</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <label htmlFor="username">Username</label>
-              <Input
-                id="username"
-                type="text"
-                placeholder="johndoe"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="email">Email</label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="password">Password</label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Sign Up"}
-            </Button>
-            <div className="text-center text-sm">
-              Already have an account?{" "}
-              <Link to="/login" className="underline">
-                Sign In
-              </Link>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthLayout title={t("signUpTitle")}>
+      <form {...formProps} className="grid gap-5">
+        <FormError>{error}</FormError>
+        <Field
+          label={t("username")}
+          name="username"
+          error={errorFor("username")}
+          maxLength={MAX_USERNAME_LENGTH}
+          autoComplete="username"
+          required
+        />
+        <Field
+          label={t("email")}
+          name="email"
+          error={errorFor("email")}
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          required
+        />
+        <PasswordField
+          label={t("password")}
+          name="password"
+          error={errorFor("password")}
+          hint={t("passwordHint")}
+          minLength={MIN_PASSWORD_LENGTH}
+          autoComplete="new-password"
+          required
+        />
+        <Button type="submit" className="min-h-12" disabled={submitting}>
+          {t(submitting ? "signingUp" : "signUp")}
+        </Button>
+      </form>
+      <p>
+        {t("haveAccount")}{" "}
+        <Link to="/login" state={state} className="text-link">
+          {t("signInLink")}
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

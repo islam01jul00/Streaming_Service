@@ -1,45 +1,37 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { ThemeContext } from "@/hooks/use-theme";
+import { readStored, store } from "@/lib/storage";
 
-const ThemeContext = createContext({
-  theme: "dark",
-  setTheme: () => {},
-  toggleTheme: () => {},
-});
+const STORAGE_KEY = "atheer-theme";
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "dark",
-  storageKey = "streamhub-theme",
-}) {
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem(storageKey) || defaultTheme;
-    }
-    return defaultTheme;
-  });
+const deviceDark = window.matchMedia("(prefers-color-scheme: dark)");
+const getDeviceTheme = () => (deviceDark.matches ? "dark" : "light");
+
+/** Follows the device until the user chooses for themselves. */
+export function ThemeProvider({ children }) {
+  const [chosen, setChosen] = useState(() => readStored(STORAGE_KEY));
+  const [deviceTheme, setDeviceTheme] = useState(getDeviceTheme);
+  const theme = chosen ?? deviceTheme;
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.remove("light", "dark");
-    root.classList.add(theme);
-    localStorage.setItem(storageKey, theme);
-  }, [theme, storageKey]);
+    const update = () => setDeviceTheme(getDeviceTheme());
+    deviceDark.addEventListener("change", update);
+    return () => deviceDark.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    const next = theme === "dark" ? "light" : "dark";
+    store(STORAGE_KEY, next);
+    setChosen(next);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
 }
-
-export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return context;
-};
