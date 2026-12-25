@@ -36,4 +36,11 @@ const User = sequelize.define(
   },
 );
 
+// Never let the password hash reach a response
+User.prototype.toJSON = function () {
+  const { password, ...safeFields } = this.get({ plain: true });
+
+  return safeFields;
+};
+
 module.exports = User;

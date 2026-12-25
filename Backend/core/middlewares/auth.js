@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 const { HttpError } = require("../errors");
 const { User } = require("../models");
 
-const JWT_SECRET = process.env.JWT_SECRET || "default_jwt_secret";
+const { JWT_SECRET } = require("../config/secrets");
 
 const verifyToken = async (req, res, next) => {
   try {

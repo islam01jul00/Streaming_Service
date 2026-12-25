@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 const { User } = require("../models");
 const { HttpError } = require("../errors");
 
-const JWT_SECRET = process.env.JWT_SECRET || "default_jwt_secret";
+const { JWT_SECRET } = require("../config/secrets");
 
 const signup = async (username, email, password) => {
   const existingUser = await User.findOne({ where: { email } });
@@ -66,11 +66,7 @@ const updateProfile = async (userId, { avatarUrl }) => {
 
   await user.save();
 
-  // Return user without password
-  const userResponse = user.toJSON();
-  delete userResponse.password;
-
-  return userResponse;
+  return user;
 };
 
 module.exports = {

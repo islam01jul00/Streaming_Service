@@ -59,7 +59,7 @@ RUN mkdir -p /usr/local/nginx/conf/conf.d \
     chmod -R 777 /var/www/html/hls /var/www/html/recordings /tmp/hls_raw /usr/local/nginx/logs
 
 # Copy Nginx config
-COPY nginx.conf /usr/local/nginx/conf/nginx.conf
+COPY nginx.conf /usr/local/nginx/conf/nginx.conf.template
 
 # Copy start/stop scripts
 COPY ./scripts/start_transcode.sh /usr/local/bin/start_transcode.sh
@@ -68,8 +68,11 @@ RUN chmod +x /usr/local/bin/start_transcode.sh
 COPY ./scripts/stop_transcode.sh /usr/local/bin/stop_transcode.sh
 RUN chmod +x /usr/local/bin/stop_transcode.sh
 
+COPY ./scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
 # Expose ports
 EXPOSE 1935 8080
 
 # Start nginx
-CMD ["/usr/local/nginx/sbin/nginx", "-g", "daemon off;"]
+CMD ["/usr/local/bin/entrypoint.sh"]

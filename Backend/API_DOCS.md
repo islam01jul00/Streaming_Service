@@ -122,6 +122,8 @@ Delete a stream.
 
 These endpoints are used by the Nginx RTMP module to notify the backend of stream status changes.
 
+Both require a `secret` query parameter matching the backend's `HOOKS_SECRET`, and return 403 without it. Set the same `HOOKS_SECRET` on the ingest container.
+
 ### On Publish
 
 Called when a broadcaster starts publishing to a stream.
