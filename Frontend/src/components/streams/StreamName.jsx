@@ -7,6 +7,7 @@ import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useI18n } from "@/hooks/use-i18n";
 import { renameStream } from "@/lib/api";
 import { MAX_NAME_LENGTH } from "@/lib/limits";
+import { toastFailure } from "@/lib/toast-failure";
 
 /** The page heading, which its owner can edit in place. */
 export function StreamName({ stream, onChange }) {
@@ -42,8 +43,8 @@ export function StreamName({ stream, onChange }) {
       onChange({ name: updated.name });
       setEditing(false);
       toast.success(t("renamed"));
-    } catch {
-      toast.error(t("renameFailed"));
+    } catch (error) {
+      toastFailure(error, t("renameFailed"));
     } finally {
       setSaving(false);
     }

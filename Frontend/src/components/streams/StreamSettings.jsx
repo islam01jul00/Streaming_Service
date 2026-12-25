@@ -11,6 +11,7 @@ import {
   getWatchUrl,
   resetStreamKey,
 } from "@/lib/api";
+import { toastFailure } from "@/lib/toast-failure";
 
 /** Everything the owner moves into other software. */
 export function StreamSettings({ stream, onChange }) {
@@ -25,7 +26,10 @@ export function StreamSettings({ stream, onChange }) {
       toast.success(t("resetDone"));
       return true;
     } catch (error) {
-      toast.error(t(error.status === 409 ? "resetWhileLive" : "resetFailed"));
+      toastFailure(
+        error,
+        t(error.status === 409 ? "resetWhileLive" : "resetFailed"),
+      );
       return false;
     }
   };

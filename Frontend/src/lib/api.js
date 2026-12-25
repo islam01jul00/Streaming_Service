@@ -1,3 +1,5 @@
+import { readStored } from "@/lib/storage";
+
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:8000";
 const HLS_BASE_URL = import.meta.env.VITE_HLS_URL || "http://localhost:8080";
@@ -9,11 +11,7 @@ export const SESSION_EXPIRED_EVENT = "auth:session-expired";
  * already been replaced or cleared, e.g. by another request failing first.
  */
 function notifyIfSessionExpired(response, token) {
-  if (
-    response.status === 401 &&
-    token &&
-    token === localStorage.getItem("token")
-  ) {
+  if (response.status === 401 && token && token === readStored("token")) {
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
   }
 }
@@ -24,7 +22,7 @@ function notifyIfSessionExpired(response, token) {
  * Pass `anonymous` to leave out the token.
  */
 async function request(path, { method = "GET", body, anonymous = false } = {}) {
-  const token = anonymous ? null : localStorage.getItem("token");
+  const token = anonymous ? null : readStored("token");
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
     headers: {

@@ -8,6 +8,7 @@ import { useFieldErrors } from "@/hooks/use-field-errors";
 import { useI18n } from "@/hooks/use-i18n";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { updateUserProfile } from "@/lib/api";
+import { toastFailure } from "@/lib/toast-failure";
 
 export function Profile() {
   const { t } = useI18n();
@@ -28,8 +29,7 @@ export function Profile() {
       updateUser(updated.user);
       toast.success(t("pictureSaved"));
     } catch (error) {
-      // An expired session is handled by the auth provider
-      if (error.status !== 401) toast.error(t("pictureFailed"));
+      toastFailure(error, t("pictureFailed"));
     } finally {
       setSaving(false);
     }

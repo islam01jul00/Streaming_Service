@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,15 +9,23 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
+import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/hooks/use-i18n";
 import { createStream } from "@/lib/api";
 import { MAX_NAME_LENGTH } from "@/lib/limits";
+import { toastFailure } from "@/lib/toast-failure";
+
+// The name typed when a session expired, for the same user to find again
+let interrupted = { userId: null, name: "" };
 
 /** Creates a stream, then opens its page, where its settings are. */
 export function NewStreamDialog({ variant }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [name, setName] = useState("");
+  const { user } = useAuth();
+  const [name, setName] = useState(
+    interrupted.userId === user.id ? interrupted.name : "",
+  );
   const [creating, setCreating] = useState(false);
 
   const handleSubmit = async (event) => {
@@ -26,9 +33,11 @@ export function NewStreamDialog({ variant }) {
     setCreating(true);
     try {
       const { id } = await createStream(name.trim() || undefined);
+      interrupted = { userId: null, name: "" };
       navigate(`/stream/${id}`);
-    } catch {
-      toast.error(t("createFailed"));
+    } catch (error) {
+      if (error.status === 401) interrupted = { userId: user.id, name };
+      toastFailure(error, t("createFailed"));
       setCreating(false);
     }
   };

@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useI18n } from "@/hooks/use-i18n";
 import { deleteStream } from "@/lib/api";
+import { toastFailure } from "@/lib/toast-failure";
 
 export function DeleteStreamDialog({ stream, open, onOpenChange, onDeleted }) {
   const { t, streamName } = useI18n();
@@ -13,7 +14,8 @@ export function DeleteStreamDialog({ stream, open, onOpenChange, onDeleted }) {
       onDeleted();
       return true;
     } catch (error) {
-      toast.error(
+      toastFailure(
+        error,
         t(error.status === 409 ? "cannotDeleteLive" : "deleteFailed"),
       );
       return false;

@@ -4,9 +4,13 @@ import { useI18n } from "@/hooks/use-i18n";
 const findProblem = ({ type, validity }) => {
   if (validity.tooShort) return "errorPASSWORD_TOO_SHORT";
   if (validity.typeMismatch)
-    return type === "url" ? "urlInvalid" : "emailInvalid";
+    return type === "url" ? "urlInvalid" : "errorEMAIL_INVALID";
   return "fieldRequired";
 };
+
+// The browser accepts a required field with only spaces in it
+const isBlank = ({ type, required, value }) =>
+  required && type !== "password" && !value.trim();
 
 /**
  * Validation messages in the app's language, which the browser's own are not.
@@ -25,7 +29,7 @@ export function useFieldErrors() {
   /** Whether the form can be sent. If not, says why. */
   const validate = (form) => {
     const invalid = [...form.elements].filter(
-      ({ name, validity }) => name && !validity.valid,
+      (input) => input.name && (!input.validity.valid || isBlank(input)),
     );
     showErrors(
       form,

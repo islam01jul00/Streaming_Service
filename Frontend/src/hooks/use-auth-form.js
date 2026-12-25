@@ -5,7 +5,9 @@ import { useI18n } from "@/hooks/use-i18n";
 
 // Problems the backend finds with one input
 const FIELD_BY_CODE = {
+  EMAIL_INVALID: "email",
   EMAIL_TAKEN: "email",
+  USERNAME_LENGTH: "username",
   USERNAME_TAKEN: "username",
   PASSWORD_TOO_SHORT: "password",
 };

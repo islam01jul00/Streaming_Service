@@ -265,3 +265,19 @@ Sent to the owner and to everyone watching the stream.
 Sent to the owner and to everyone watching the stream when the number of viewers changes.
 
 - **Payload**: `{ "id": "string", "viewers": 0 }`
+
+## Watch link previews
+
+`GET /share/:id`
+
+The web app's page with the stream's name in its title and preview tags, for chat apps that show previews of links. It exists only when `WEB_URL`, the address of the web app, is set.
+
+The web server in front of the app must send these pages to this server. In nginx:
+
+```nginx
+location /share/ {
+    proxy_pass http://localhost:8000;
+}
+```
+
+Without this, watch links still work and show a general preview.

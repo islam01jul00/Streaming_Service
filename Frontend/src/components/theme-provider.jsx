@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ThemeContext } from "@/hooks/use-theme";
+import { readStored, store } from "@/lib/storage";
 
 const STORAGE_KEY = "atheer-theme";
 
@@ -8,7 +9,7 @@ const getDeviceTheme = () => (deviceDark.matches ? "dark" : "light");
 
 /** Follows the device until the user chooses for themselves. */
 export function ThemeProvider({ children }) {
-  const [chosen, setChosen] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [chosen, setChosen] = useState(() => readStored(STORAGE_KEY));
   const [deviceTheme, setDeviceTheme] = useState(getDeviceTheme);
   const theme = chosen ?? deviceTheme;
 
@@ -24,7 +25,7 @@ export function ThemeProvider({ children }) {
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
-    localStorage.setItem(STORAGE_KEY, next);
+    store(STORAGE_KEY, next);
     setChosen(next);
   };
 

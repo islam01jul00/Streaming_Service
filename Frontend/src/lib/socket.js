@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import { API_BASE_URL } from "@/lib/api";
+import { readStored } from "@/lib/storage";
 
 let socket = null;
 
@@ -11,7 +12,7 @@ export function getSocket() {
 
   socket = io(API_BASE_URL, {
     // Read on every connection, so it follows signing in and out
-    auth: (done) => done({ token: localStorage.getItem("token") }),
+    auth: (done) => done({ token: readStored("token") }),
     reconnectionDelayMax: 5000,
   });
 

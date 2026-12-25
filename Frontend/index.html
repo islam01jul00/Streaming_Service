@@ -16,16 +16,32 @@
       name="description"
       content="أثير: ابث من برنامجك، وشارك رابطًا واحدًا مع جمهورك."
     />
+    <!-- Backend/core/routes/share.js puts the stream's name in these -->
+    <meta property="og:site_name" content="أثير" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="أثير" />
+    <meta
+      property="og:description"
+      content="ابث من برنامجك، وشارك رابطًا واحدًا مع جمهورك."
+    />
+    <meta property="og:image" content="/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>أثير</title>
     <script>
       // Before the first paint, so a saved choice doesn't flash the default
       (function (root) {
-        const theme = localStorage.getItem("atheer-theme");
+        let saved = {};
+        try {
+          saved = localStorage;
+        } catch {
+          // The browser blocks site data
+        }
+        const theme = saved["atheer-theme"];
         const deviceDark = matchMedia("(prefers-color-scheme: dark)").matches;
         if (theme ? theme === "dark" : deviceDark) {
           root.classList.add("dark");
         }
-        if (localStorage.getItem("atheer-language") === "en") {
+        if (saved["atheer-language"] === "en") {
           root.lang = "en";
           root.dir = "ltr";
         }

@@ -29,10 +29,14 @@ if (!HOOKS_SECRET) {
   throw new Error("'HOOKS_SECRET' is not defined.");
 }
 
+// Where the web app is served, for link previews. Without it, they are generic.
+const WEB_URL = process.env.WEB_URL?.replace(/\/+$/, "");
+
 module.exports = Object.freeze({
   HTTP_PORT,
   DATABASE_URL,
   DATABASE_SSL,
   JWT_SECRET,
   HOOKS_SECRET,
+  WEB_URL,
 });

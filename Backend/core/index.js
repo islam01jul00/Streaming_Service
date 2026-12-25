@@ -5,9 +5,10 @@ dotenv.config();
 const express = require("express");
 const routes = require("./routes");
 const player = require("./routes/player");
+const share = require("./routes/share");
 
 const sequelize = require("./config/sequelize");
-const { HTTP_PORT } = require("./config/secrets");
+const { HTTP_PORT, WEB_URL } = require("./config/secrets");
 const { HttpError } = require("./errors");
 const socket = require("./utils/socket");
 const http = require("http");
@@ -23,6 +24,8 @@ app.use("/", routes);
 app.use("/hls", express.static("/var/www/html/hls"));
 
 app.use("/player", player);
+
+if (WEB_URL) app.use("/share", share);
 
 app.use((error, req, res, next) => {
   if (error instanceof HttpError) {

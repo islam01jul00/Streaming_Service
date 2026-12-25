@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Direction } from "radix-ui";
 import { I18nContext } from "@/hooks/use-i18n";
 import { messages } from "@/lib/messages";
+import { readStored, store } from "@/lib/storage";
 
 const STORAGE_KEY = "atheer-language";
 const DEFAULT_LANGUAGE = "ar";
@@ -9,7 +10,7 @@ const DEFAULT_LANGUAGE = "ar";
 const BACKEND_DEFAULT_NAME = "Untitled Stream";
 
 const readLanguage = () => {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  const stored = readStored(STORAGE_KEY);
   return messages[stored] ? stored : DEFAULT_LANGUAGE;
 };
 
@@ -20,7 +21,7 @@ export function I18nProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = dir;
-    localStorage.setItem(STORAGE_KEY, language);
+    store(STORAGE_KEY, language);
   }, [language, dir]);
 
   const t = useCallback(

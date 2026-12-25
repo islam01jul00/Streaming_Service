@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useAuthForm } from "@/hooks/use-auth-form";
 import { useI18n } from "@/hooks/use-i18n";
 import { signUp } from "@/lib/api";
-import { MIN_PASSWORD_LENGTH } from "@/lib/limits";
+import { MAX_USERNAME_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/limits";
 
 export function Signup() {
   const { t } = useI18n();
@@ -25,6 +25,7 @@ export function Signup() {
           label={t("username")}
           name="username"
           error={errorFor("username")}
+          maxLength={MAX_USERNAME_LENGTH}
           autoComplete="username"
           required
         />
