@@ -45,4 +45,13 @@ const Stream = sequelize.define(
   },
 );
 
+/**
+ * The stream without its secret key, for anyone other than its owner.
+ */
+Stream.prototype.toPublicJSON = function () {
+  const { key, ...publicFields } = this.toJSON();
+
+  return publicFields;
+};
+
 module.exports = Stream;

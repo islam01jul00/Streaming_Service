@@ -12,39 +12,69 @@ import {
 import { Button } from "@/components/ui/button";
 import { getPlaybackUrl } from "@/lib/api";
 
+// Together these cover the time the transcoder may take to start (about 60s)
+const PLAYLIST_RETRY_DELAY_MS = 2000;
+const MAX_PLAYLIST_RETRIES = 30;
+
 export function StreamPlayer({ stream }) {
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
+  const retryTimerRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const loadStream = () => {
-    if (!stream || stream.status !== "live") {
-      return;
-    }
+  const clearPlayback = () => {
+    clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = null;
 
-    const video = videoRef.current;
-    if (!video) return;
-
-    // Clean up previous HLS instance
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
     }
 
+    const video = videoRef.current;
+    if (video) {
+      video.onloadedmetadata = null;
+      video.onerror = null;
+    }
+  };
+
+  const loadStream = () => {
+    clearPlayback();
+
+    const video = videoRef.current;
+    if (!video || stream?.status !== "live") return;
+
     setError(null);
     setIsLoading(true);
 
     const playbackUrl = getPlaybackUrl(stream.playbackKey);
+    let attempts = 0;
+
+    // A stream is marked live before the transcoder has written its playlists,
+    // and hls.js never retries a 404, so keep trying until they appear.
+    const retryOrFail = (load) => {
+      if (attempts >= MAX_PLAYLIST_RETRIES) {
+        clearPlayback();
+        setIsLoading(false);
+        setError(
+          "Stream not available. Make sure you are streaming to this key.",
+        );
+        return;
+      }
+
+      attempts += 1;
+      setIsLoading(true);
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = setTimeout(load, PLAYLIST_RETRY_DELAY_MS);
+    };
 
     if (Hls.isSupported()) {
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
-        manifestLoadingMaxRetry: 3,
-        manifestLoadingRetryDelay: 1000,
       });
 
       hlsRef.current = hls;
@@ -52,47 +82,47 @@ export function StreamPlayer({ stream }) {
       hls.attachMedia(video);
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        setIsLoading(false);
         video.play().catch(() => {
           // Auto-play blocked, user needs to interact
         });
       });
 
+      hls.on(Hls.Events.LEVEL_LOADED, () => {
+        attempts = 0;
+        setIsLoading(false);
+      });
+
       hls.on(Hls.Events.ERROR, (event, data) => {
-        console.error("HLS Error:", data);
-        if (data.fatal) {
-          setIsLoading(false);
-          switch (data.type) {
-            case Hls.ErrorTypes.NETWORK_ERROR:
-              // Try to recover network error
-              if (data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR) {
-                setError(
-                  "Stream not available. Make sure you are streaming to this key.",
-                );
-              } else {
-                hls.startLoad();
-              }
-              break;
-            case Hls.ErrorTypes.MEDIA_ERROR:
-              hls.recoverMediaError();
-              break;
-            default:
-              setError("Failed to load stream");
-              hls.destroy();
-              break;
-          }
+        if (!data.fatal) return;
+
+        console.warn("HLS error:", data.type, data.details);
+
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            retryOrFail(() => hls.loadSource(playbackUrl));
+            break;
+          case Hls.ErrorTypes.MEDIA_ERROR:
+            hls.recoverMediaError();
+            break;
+          default:
+            clearPlayback();
+            setIsLoading(false);
+            setError("Failed to load stream");
+            break;
         }
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = playbackUrl;
-      video.addEventListener("loadedmetadata", () => {
+      video.onloadedmetadata = () => {
+        attempts = 0;
         setIsLoading(false);
         video.play().catch(() => {});
-      });
-      video.addEventListener("error", () => {
-        setIsLoading(false);
-        setError("Stream not available");
-      });
+      };
+      video.onerror = () => {
+        retryOrFail(() => {
+          video.src = playbackUrl;
+        });
+      };
+      video.src = playbackUrl;
     }
   };
 
@@ -101,18 +131,8 @@ export function StreamPlayer({ stream }) {
     setError(null);
     loadStream();
 
-    return () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
-    };
+    return clearPlayback;
   }, [stream?.id, stream?.status]);
-
-  const handleRetry = () => {
-    setError(null);
-    loadStream();
-  };
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -165,28 +185,6 @@ export function StreamPlayer({ stream }) {
     );
   }
 
-  // Show error state with retry button
-  if (error) {
-    return (
-      <div className="aspect-video w-full rounded-2xl bg-destructive/5 dark:bg-destructive/10 border-2 border-destructive/20 shadow-xl flex flex-col items-center justify-center gap-6">
-        <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center border border-destructive/20">
-          <Radio className="h-8 w-8 text-destructive" />
-        </div>
-        <div className="text-center px-6">
-          <p className="text-destructive font-medium mb-4">{error}</p>
-          <Button
-            variant="outline"
-            onClick={handleRetry}
-            className="gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Retry Connection
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="relative group rounded-2xl overflow-hidden border-2 border-primary/10 shadow-2xl bg-black">
       <video
@@ -206,6 +204,26 @@ export function StreamPlayer({ stream }) {
             <span className="text-xs font-semibold text-primary/80 tracking-widest uppercase">
               Loading stream
             </span>
+          </div>
+        </div>
+      )}
+
+      {/* Error overlay: the video stays mounted so a retry can load into it */}
+      {error && (
+        <div className="absolute inset-0 z-20 bg-background flex flex-col items-center justify-center gap-6">
+          <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center border border-destructive/20">
+            <Radio className="h-8 w-8 text-destructive" />
+          </div>
+          <div className="text-center px-6">
+            <p className="text-destructive font-medium mb-4">{error}</p>
+            <Button
+              variant="outline"
+              onClick={loadStream}
+              className="gap-2 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Retry Connection
+            </Button>
           </div>
         </div>
       )}

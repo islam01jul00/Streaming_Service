@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/dialog";
 import { StreamsTable } from "@/components/streams/StreamsTable";
 import { CreateStreamDialog } from "@/components/streams/CreateStreamDialog";
+import { useAuth } from "@/components/auth-provider";
 import { getStreams, deleteStream } from "@/lib/api";
 import { subscribeToStreamEvents } from "@/lib/socket";
 import { toast } from "sonner";
 
 export function Dashboard() {
+  const { user } = useAuth();
   const [streams, setStreams] = useState([]);
   const [pagination, setPagination] = useState({
     current_page: 1,
@@ -41,7 +43,10 @@ export function Dashboard() {
       setPagination(data.pagination);
       setDashboardStats(data.dashboard);
     } catch (error) {
-      toast.error("Failed to fetch streams");
+      // An expired session is handled by the auth provider
+      if (error.status !== 401) {
+        toast.error("Failed to fetch streams");
+      }
     } finally {
       setLoading(false);
     }
@@ -55,17 +60,19 @@ export function Dashboard() {
     const unsubscribe = subscribeToStreamEvents(
       // On stream created
       (newStream) => {
-        setStreams((prev) => [newStream, ...prev].slice(0, pagination.limit));
-        setDashboardStats((prev) => ({
-          ...prev,
-          total_streams: prev.total_streams + 1,
-          idle_streams: prev.idle_streams + 1,
-        }));
+        // Events are sent to everyone and never carry the stream key
+        if (newStream.userId !== user?.id) return;
+
+        fetchStreams(page);
       },
       // On status changed
       (updatedStream) => {
+        if (updatedStream.userId !== user?.id) return;
+
         setStreams((prev) =>
-          prev.map((s) => (s.id === updatedStream.id ? updatedStream : s)),
+          prev.map((s) =>
+            s.id === updatedStream.id ? { ...s, ...updatedStream } : s,
+          ),
         );
 
         // Update counts based on status change
@@ -86,13 +93,13 @@ export function Dashboard() {
         }
 
         toast.info(
-          `Stream ${updatedStream.key.substring(0, 8)}... is now ${updatedStream.status.toUpperCase()}`,
+          `${updatedStream.name || "Untitled Stream"} is now ${updatedStream.status.toUpperCase()}`,
         );
       },
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [fetchStreams, page, user?.id]);
 
   const handleDeleteClick = (stream) => {
     setStreamToDelete(stream);

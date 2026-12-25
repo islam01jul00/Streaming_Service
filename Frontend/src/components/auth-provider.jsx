@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { toast } from "sonner";
+import { SESSION_EXPIRED_EVENT } from "@/lib/api";
 
 const AuthContext = createContext();
 
@@ -43,6 +45,17 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem("token");
   };
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      logout();
+      toast.error("Your session has expired. Please sign in again.");
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () =>
+      window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
 
   const updateUser = (userData) => {
     setUser((prev) => ({ ...prev, ...userData }));

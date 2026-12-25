@@ -57,7 +57,7 @@ Retrieve a specific stream by its ID.
 
 - **URL**: `/streams/:id`
 - **Method**: `GET`
-- **Auth Required**: No
+- **Auth Required**: No. `key` is only included when the request carries the owner's token.
 - **URL Params**:
   - `id` (string): The unique stream ID.
 - **Success Response**:
@@ -155,7 +155,7 @@ Returns an HTML page with a video player for the specified stream.
 - **URL**: `/player/:key`
 - **Method**: `GET`
 - **URL Params**:
-  - `key` (string): The stream key.
+  - `key` (string): The playback key (not the stream key).
 - **Success Response**:
   - **Code**: 200 OK
   - **Content**: HTML content
@@ -166,6 +166,8 @@ The server uses Socket.io for real-time updates.
 
 ### Events Emitted
 
+Events go to every connected client, so they never include the stream key.
+
 #### `stream:created`
 
 Emitted when a new stream is successfully created.
@@ -174,7 +176,6 @@ Emitted when a new stream is successfully created.
   ```json
   {
     "id": "string",
-    "key": "string",
     "playbackKey": "string",
     "status": "string", // "idle" or "live"
     "updatedAt": "date-string",
@@ -190,7 +191,6 @@ Emitted when a stream's status changes (e.g., from IDLE to LIVE or vice-versa).
   ```json
   {
     "id": "string",
-    "key": "string",
     "playbackKey": "string",
     "status": "string", // "live" or "idle"
     "updatedAt": "date-string",

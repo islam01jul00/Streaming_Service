@@ -23,6 +23,13 @@ app.use("/hls", express.static("/var/www/html/hls"));
 
 app.get("/player/:key", (req, res) => {
   const { key } = req.params;
+
+  // The key is written into the page below, so only accept the characters
+  // that generated keys use.
+  if (!/^[a-z0-9]+$/i.test(key)) {
+    return res.status(404).json({ message: "Stream not found." });
+  }
+
   res.send(`
     <!DOCTYPE html>
     <html lang="en">
@@ -129,6 +136,12 @@ app.get("/player/:key", (req, res) => {
           hls.attachMedia(video);
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
             video.play().catch(e => console.log("Autoplay blocked"));
+          });
+          // The playlists appear a few seconds after the stream goes live
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              setTimeout(() => hls.loadSource(streamUrl), 2000);
+            }
           });
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
           video.src = streamUrl;

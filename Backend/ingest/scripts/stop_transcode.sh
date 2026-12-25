@@ -14,12 +14,12 @@ log "=== Stopping transcoding for key=$key ==="
 if [[ -f "$pid_file" ]]; then
     pid=$(cat "$pid_file")
     if kill -0 "$pid" >/dev/null 2>&1; then
-        log "Killing FFmpeg PID $pid"
+        # start_transcode.sh stops FFmpeg and removes the video files on exit
+        log "Stopping transcoder PID $pid"
         kill "$pid" || true
     else
         log "PID $pid not found running"
     fi
-    rm -f "$pid_file"
 else
     log "PID file $pid_file not found"
 fi

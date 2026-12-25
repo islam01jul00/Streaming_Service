@@ -32,8 +32,9 @@ const getStreamById = async (req, res) => {
   const { id } = req.params;
 
   const stream = await streams.getStreamById(id);
+  const isOwner = req.user?.id === stream.userId;
 
-  res.json(stream);
+  res.json(isOwner ? stream : stream.toPublicJSON());
 };
 
 const getStreams = async (req, res) => {

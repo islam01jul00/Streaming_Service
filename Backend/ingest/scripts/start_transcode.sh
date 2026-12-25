@@ -14,6 +14,36 @@ log() {
 
 log "=== Starting transcoding for key=$key ==="
 
+# If the previous broadcast on this key is still cleaning up, let it finish so
+# it can't delete the files this one is about to write.
+for _ in {1..20}; do
+    [[ -f "$pid_file" ]] || break
+    kill -0 "$(cat "$pid_file")" 2>/dev/null || break
+    sleep 0.5
+done
+
+echo "$$" > "$pid_file"
+
+ffmpeg_pid=""
+output_dir=""
+
+# Runs however this script ends, including when stop_transcode.sh terminates it
+cleanup() {
+    trap - EXIT
+    if [[ -n "$ffmpeg_pid" ]]; then
+        kill "$ffmpeg_pid" 2>/dev/null || true
+        wait "$ffmpeg_pid" 2>/dev/null || true
+    fi
+    if [[ -n "$output_dir" ]]; then
+        rm -rf "$output_dir"
+    fi
+    # Otherwise the next broadcast on this key would start from this playlist
+    rm -f "$input_hls" "$pid_file"
+    log "Cleaned up transcoding for key=$key"
+}
+trap cleanup EXIT
+trap 'exit 0' TERM INT
+
 # Get playbackKey from API
 BACKEND_HOST="${BACKEND_HOST:-host.docker.internal}"
 playback_key_url="http://$BACKEND_HOST:8000/streams/key/$key"
@@ -43,6 +73,9 @@ if [ -z "$playback_key" ] || [ "$playback_key" == "null" ]; then
 fi
 
 output_dir="/var/www/html/hls/$playback_key"
+
+# Left over if the container was killed during an earlier broadcast
+rm -rf "$output_dir"
 
 # Wait for raw HLS playlist
 for i in {1..10}; do
@@ -138,13 +171,12 @@ log "Generated master playlist at $output_dir/master.m3u8"
 
 # Transcoding (backgrounded)
 (
-    eval "$ffmpeg_cmd" >> "$log_file" 2>&1
+    # exec so that ffmpeg_pid is ffmpeg itself rather than a wrapping shell
+    eval "exec $ffmpeg_cmd" >> "$log_file" 2>&1
 ) &
 
 ffmpeg_pid=$!
-echo "$ffmpeg_pid" > "$pid_file"
 log "FFmpeg started with PID $ffmpeg_pid"
 
-wait "$ffmpeg_pid"
+wait "$ffmpeg_pid" || log "FFmpeg exited with status $?"
 log "Transcoding process for $key completed"
-rm -f "$pid_file"

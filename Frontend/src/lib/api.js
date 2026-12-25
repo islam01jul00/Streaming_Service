@@ -2,6 +2,22 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 console.log("API_BASE_URL:", API_BASE_URL);
 const HLS_BASE_URL = import.meta.env.VITE_HLS_URL || "http://localhost:8080";
 
+export const SESSION_EXPIRED_EVENT = "auth:session-expired";
+
+/**
+ * Tell the auth provider the API rejected our token. Ignored if that token has
+ * already been replaced or cleared, e.g. by another request failing first.
+ */
+function notifyIfSessionExpired(response, token) {
+  if (
+    response.status === 401 &&
+    token &&
+    token === localStorage.getItem("token")
+  ) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+}
+
 /**
  * Fetch all streams
  */
@@ -19,9 +35,12 @@ export async function getStreams(page = 1, limit = 10) {
       headers,
     },
   );
+  notifyIfSessionExpired(response, token);
   if (!response.ok) {
     if (response.status === 401) {
-      throw new Error("You must be logged in to view streams");
+      const error = new Error("You must be logged in to view streams");
+      error.status = 401;
+      throw error;
     }
     throw new Error("Failed to fetch streams");
   }
@@ -29,11 +48,21 @@ export async function getStreams(page = 1, limit = 10) {
 }
 
 /**
- * Fetch a stream by ID
+ * Fetch a stream by ID. The stream key is only included when the request is
+ * made as the owner, so pass `asUser` on pages that need it.
  */
-export async function getStreamById(id) {
-  const response = await fetch(`${API_BASE_URL}/streams/${id}`);
+export async function getStreamById(id, { asUser = false } = {}) {
+  const token = asUser ? localStorage.getItem("token") : null;
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+  const response = await fetch(`${API_BASE_URL}/streams/${id}`, { headers });
+  notifyIfSessionExpired(response, token);
   if (!response.ok) {
+    if (response.status === 401) {
+      const error = new Error("You must be logged in to view this stream");
+      error.status = 401;
+      throw error;
+    }
     if (response.status === 404) {
       throw new Error("Stream not found");
     }
@@ -74,6 +103,7 @@ export async function createStream(name) {
     headers,
     body: JSON.stringify({ name }),
   });
+  notifyIfSessionExpired(response, token);
   if (!response.ok) {
     if (response.status === 401) {
       throw new Error("You must be logged in to create a stream");
@@ -98,6 +128,7 @@ export async function deleteStream(id) {
     method: "DELETE",
     headers,
   });
+  notifyIfSessionExpired(response, token);
   if (!response.ok) {
     if (response.status === 401) {
       throw new Error("You must be logged in to delete a stream");
@@ -148,6 +179,7 @@ export async function updateUserProfile(data) {
     headers,
     body: JSON.stringify(data),
   });
+  notifyIfSessionExpired(response, token);
 
   if (!response.ok) {
     throw new Error("Failed to update profile");

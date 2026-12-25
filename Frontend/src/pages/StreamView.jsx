@@ -30,11 +30,14 @@ export function StreamView() {
   useEffect(() => {
     const fetchStream = async () => {
       try {
-        const data = await getStreamById(id);
+        const data = await getStreamById(id, { asUser: true });
         setStream(data);
       } catch (err) {
         setError(err.message);
-        toast.error(err.message);
+        // An expired session is handled by the auth provider
+        if (err.status !== 401) {
+          toast.error(err.message);
+        }
       } finally {
         setLoading(false);
       }
@@ -46,7 +49,8 @@ export function StreamView() {
   useEffect(() => {
     const unsubscribe = subscribeToStreamEvents(null, (updatedStream) => {
       if (updatedStream.id === id) {
-        setStream(updatedStream);
+        // Events never carry the stream key, so keep the one we have
+        setStream((prev) => ({ ...prev, ...updatedStream }));
         toast.info(`Stream is now ${updatedStream.status.toUpperCase()}`);
       }
     });
@@ -146,7 +150,10 @@ export function StreamView() {
             <Button
               variant="outline"
               onClick={() =>
-                window.open(`${API_BASE_URL}/player/${stream.key}`, "_blank")
+                window.open(
+                  `${API_BASE_URL}/player/${stream.playbackKey}`,
+                  "_blank",
+                )
               }
             >
               <ExternalLink className="h-4 w-4 mr-2" />
