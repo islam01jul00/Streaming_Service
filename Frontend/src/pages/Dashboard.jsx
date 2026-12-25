@@ -12,13 +12,11 @@ import {
 } from "@/components/ui/dialog";
 import { StreamsTable } from "@/components/streams/StreamsTable";
 import { CreateStreamDialog } from "@/components/streams/CreateStreamDialog";
-import { useAuth } from "@/components/auth-provider";
 import { getStreams, deleteStream } from "@/lib/api";
 import { subscribeToStreamEvents } from "@/lib/socket";
 import { toast } from "sonner";
 
 export function Dashboard() {
-  const { user } = useAuth();
   const [streams, setStreams] = useState([]);
   const [pagination, setPagination] = useState({
     current_page: 1,
@@ -57,18 +55,12 @@ export function Dashboard() {
   }, [fetchStreams, page]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToStreamEvents(
-      // On stream created
-      (newStream) => {
-        // Events are sent to everyone and never carry the stream key
-        if (newStream.userId !== user?.id) return;
-
-        fetchStreams(page);
-      },
-      // On status changed
-      (updatedStream) => {
-        if (updatedStream.userId !== user?.id) return;
-
+    const unsubscribe = subscribeToStreamEvents({
+      // Events never carry the stream key, so fetch the new stream
+      onCreated: () => fetchStreams(page),
+      // Changes made while disconnected were missed
+      onReconnect: () => fetchStreams(page),
+      onStatusChanged: (updatedStream) => {
         setStreams((prev) =>
           prev.map((s) =>
             s.id === updatedStream.id ? { ...s, ...updatedStream } : s,
@@ -96,10 +88,10 @@ export function Dashboard() {
           `${updatedStream.name || "Untitled Stream"} is now ${updatedStream.status.toUpperCase()}`,
         );
       },
-    );
+    });
 
     return () => unsubscribe();
-  }, [fetchStreams, page, user?.id]);
+  }, [fetchStreams, page]);
 
   const handleDeleteClick = (stream) => {
     setStreamToDelete(stream);

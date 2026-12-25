@@ -1,8 +1,19 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { SESSION_EXPIRED_EVENT } from "@/lib/api";
+import { refreshSocketUser } from "@/lib/socket";
 
 const AuthContext = createContext();
+
+// The token only holds the id and email, so the rest of the profile is kept
+// alongside it to survive a reload.
+const readStoredUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    return null;
+  }
+};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -22,7 +33,10 @@ export const AuthProvider = ({ children }) => {
       try {
         // Decode token to get user info (simple base64 decode of payload)
         const payload = JSON.parse(atob(token.split(".")[1]));
-        setUser(payload);
+        const stored = readStoredUser();
+        setUser(
+          stored?.id === payload.id ? { ...payload, ...stored } : payload,
+        );
         localStorage.setItem("token", token);
       } catch (error) {
         console.error("Invalid token", error);
@@ -36,14 +50,19 @@ export const AuthProvider = ({ children }) => {
   }, [token]);
 
   const login = (newToken, newUser) => {
+    localStorage.setItem("user", JSON.stringify(newUser));
+    localStorage.setItem("token", newToken);
+    refreshSocketUser();
     setToken(newToken);
-    setUser(newUser); // Ideally the token has the user data, but we can also pass it explicitly if needed
+    setUser(newUser);
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    refreshSocketUser();
   };
 
   useEffect(() => {
@@ -58,7 +77,9 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const updateUser = (userData) => {
-    setUser((prev) => ({ ...prev, ...userData }));
+    const next = { ...user, ...userData };
+    localStorage.setItem("user", JSON.stringify(next));
+    setUser(next);
   };
 
   return (

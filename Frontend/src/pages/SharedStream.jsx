@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { RefreshCw, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StreamPlayer } from "@/components/streams/StreamPlayer";
 import { getStreamById } from "@/lib/api";
-import { subscribeToStreamEvents } from "@/lib/socket";
+import { watchStream } from "@/lib/socket";
 import { toast } from "sonner";
 
 export function SharedStream() {
@@ -14,32 +14,34 @@ export function SharedStream() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchStream = async () => {
-      try {
-        const data = await getStreamById(id);
-        setStream(data);
-      } catch (err) {
-        setError(err.message);
-        toast.error(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchStream = useCallback(async () => {
+    try {
+      setStream(await getStreamById(id));
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
+  useEffect(() => {
     fetchStream();
-  }, [id]);
 
-  useEffect(() => {
-    const unsubscribe = subscribeToStreamEvents(null, (updatedStream) => {
-      if (updatedStream.id === id) {
-        setStream(updatedStream);
+    return watchStream(id, {
+      // Events only carry what changed
+      onStatusChanged: (updatedStream) => {
+        setStream((prev) => prev && { ...prev, ...updatedStream });
         toast.info(`Stream is now ${updatedStream.status.toUpperCase()}`);
-      }
+      },
+      // Changes made while disconnected were missed
+      onReconnect: () =>
+        getStreamById(id)
+          .then(setStream)
+          .catch(() => {}),
     });
-
-    return () => unsubscribe();
-  }, [id]);
+  }, [id, fetchStream]);
 
   if (loading) {
     return (

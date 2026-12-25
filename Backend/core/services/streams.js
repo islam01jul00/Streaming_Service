@@ -21,7 +21,7 @@ const createStream = async (userId, name) => {
   });
 
   // Emit created event
-  socket.get().emit("stream:created", stream.toPublicJSON());
+  socket.emitCreated(stream);
 
   return stream;
 };

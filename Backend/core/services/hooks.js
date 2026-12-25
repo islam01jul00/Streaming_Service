@@ -37,7 +37,7 @@ const onPublish = async (streamKey) => {
   await stream.save();
 
   // Emit status change
-  socket.get().emit("stream:status_changed", stream.toPublicJSON());
+  socket.emitStatusChanged(stream);
 
   console.log(
     `[Hooks] stream ${streamKey} status successfully updated to LIVE`,
@@ -70,7 +70,7 @@ const onPublishDone = async (streamKey) => {
   await stream.save();
 
   // Emit status change
-  socket.get().emit("stream:status_changed", stream.toPublicJSON());
+  socket.emitStatusChanged(stream);
 
   console.log(
     `[Hooks] stream ${streamKey} status successfully updated to IDLE`,

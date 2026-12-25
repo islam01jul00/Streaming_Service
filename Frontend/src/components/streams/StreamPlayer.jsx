@@ -89,7 +89,6 @@ export function StreamPlayer({ stream }) {
 
       hls.on(Hls.Events.LEVEL_LOADED, () => {
         attempts = 0;
-        setIsLoading(false);
       });
 
       hls.on(Hls.Events.ERROR, (event, data) => {
@@ -114,7 +113,6 @@ export function StreamPlayer({ stream }) {
     } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.onloadedmetadata = () => {
         attempts = 0;
-        setIsLoading(false);
         video.play().catch(() => {});
       };
       video.onerror = () => {
@@ -194,6 +192,7 @@ export function StreamPlayer({ stream }) {
         playsInline
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
+        onLoadedData={() => setIsLoading(false)}
       />
 
       {/* Loading indicator */}

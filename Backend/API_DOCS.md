@@ -164,38 +164,29 @@ Returns an HTML page with a video player for the specified stream.
 
 ## Socket.io Events
 
-The server uses Socket.io for real-time updates.
+The server uses Socket.io for real-time updates. Events never include the stream key.
+
+- **Owners** connect with `auth: { token }` and receive events for their own streams.
+- **Viewers** need no token. They emit `stream:watch` with a stream id to receive its status changes, and `stream:unwatch` to stop.
 
 ### Events Emitted
 
-Events go to every connected client, so they never include the stream key.
-
 #### `stream:created`
 
-Emitted when a new stream is successfully created.
+Sent to the owner when a stream is created.
 
-- **Payload**:
-  ```json
-  {
-    "id": "string",
-    "playbackKey": "string",
-    "status": "string", // "idle" or "live"
-    "updatedAt": "date-string",
-    "createdAt": "date-string"
-  }
-  ```
+- **Payload**: the stream, without `key`.
 
 #### `stream:status_changed`
 
-Emitted when a stream's status changes (e.g., from IDLE to LIVE or vice-versa).
+Sent to the owner and to everyone watching the stream when it goes live or idle.
 
 - **Payload**:
   ```json
   {
     "id": "string",
-    "playbackKey": "string",
+    "name": "string",
     "status": "string", // "live" or "idle"
-    "updatedAt": "date-string",
-    "createdAt": "date-string"
+    "updatedAt": "date-string"
   }
   ```

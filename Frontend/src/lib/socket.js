@@ -1,77 +1,76 @@
 import { io } from "socket.io-client";
-
-const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+import { API_BASE_URL } from "@/lib/api";
 
 let socket = null;
 
 /**
- * Initialize socket connection
- */
-export function initSocket() {
-  if (socket) return socket;
-
-  socket = io(SOCKET_URL, {
-    autoConnect: true,
-    reconnection: true,
-    reconnectionAttempts: 5,
-    reconnectionDelay: 1000,
-  });
-
-  socket.on("connect", () => {
-    console.log("Socket connected:", socket.id);
-  });
-
-  socket.on("disconnect", () => {
-    console.log("Socket disconnected");
-  });
-
-  socket.on("connect_error", (error) => {
-    console.error("Socket connection error:", error);
-  });
-
-  return socket;
-}
-
-/**
- * Get the socket instance
+ * Get the shared socket, connecting it on first use
  */
 export function getSocket() {
-  if (!socket) {
-    return initSocket();
-  }
+  if (socket) return socket;
+
+  socket = io(API_BASE_URL, {
+    // Read on every connection, so it follows signing in and out
+    auth: (done) => done({ token: localStorage.getItem("token") }),
+    reconnectionDelayMax: 5000,
+  });
+
+  // Browsers suspend hidden pages, so don't wait for the next retry
+  const reconnect = () => {
+    if (!document.hidden && !socket.connected) socket.connect();
+  };
+  document.addEventListener("visibilitychange", reconnect);
+  window.addEventListener("online", reconnect);
+
   return socket;
 }
 
 /**
- * Subscribe to stream events
+ * Reconnect as the current user after signing in or out
  */
-export function subscribeToStreamEvents(onCreated, onStatusChanged) {
-  const sock = getSocket();
-
-  if (onCreated) {
-    sock.on("stream:created", onCreated);
-  }
-
-  if (onStatusChanged) {
-    sock.on("stream:status_changed", onStatusChanged);
-  }
-
-  return () => {
-    if (onCreated) {
-      sock.off("stream:created", onCreated);
-    }
-    if (onStatusChanged) {
-      sock.off("stream:status_changed", onStatusChanged);
-    }
-  };
+export function refreshSocketUser() {
+  getSocket().disconnect().connect();
 }
 
 /**
- * Disconnect socket
+ * Subscribe to events for the signed-in user's own streams. `onReconnect` runs
+ * on every connection, to pick up anything missed while offline.
  */
-export function disconnectSocket() {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
+export function subscribeToStreamEvents({
+  onCreated,
+  onStatusChanged,
+  onReconnect,
+}) {
+  const sock = getSocket();
+  const handlers = Object.entries({
+    "stream:created": onCreated,
+    "stream:status_changed": onStatusChanged,
+    connect: onReconnect,
+  }).filter(([, handler]) => handler);
+
+  handlers.forEach(([event, handler]) => sock.on(event, handler));
+  return () => handlers.forEach(([event, handler]) => sock.off(event, handler));
+}
+
+/**
+ * Follow one stream's status, signed in or not
+ */
+export function watchStream(id, { onStatusChanged, onReconnect }) {
+  const sock = getSocket();
+  const watch = () => sock.emit("stream:watch", id);
+
+  if (sock.connected) watch();
+  const unsubscribe = subscribeToStreamEvents({
+    onStatusChanged: (updated) => updated.id === id && onStatusChanged(updated),
+    onReconnect: () => {
+      // Join first, so no change is missed between the two
+      watch();
+      onReconnect();
+    },
+  });
+
+  return () => {
+    sock.emit("stream:unwatch", id);
+    unsubscribe();
+  };
 }

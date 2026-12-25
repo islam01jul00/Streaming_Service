@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash2, RefreshCw, ExternalLink, Lock } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
@@ -14,7 +14,7 @@ import {
 import { StreamPlayer } from "@/components/streams/StreamPlayer";
 import { StreamCard } from "@/components/streams/StreamCard";
 import { getStreamById, deleteStream, API_BASE_URL } from "@/lib/api";
-import { subscribeToStreamEvents } from "@/lib/socket";
+import { watchStream } from "@/lib/socket";
 import { toast } from "sonner";
 
 export function StreamView() {
@@ -27,36 +27,37 @@ export function StreamView() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
-    const fetchStream = async () => {
-      try {
-        const data = await getStreamById(id, { asUser: true });
-        setStream(data);
-      } catch (err) {
-        setError(err.message);
-        // An expired session is handled by the auth provider
-        if (err.status !== 401) {
-          toast.error(err.message);
-        }
-      } finally {
-        setLoading(false);
+  const fetchStream = useCallback(async () => {
+    try {
+      setStream(await getStreamById(id, { asUser: true }));
+      setError(null);
+    } catch (err) {
+      setError(err.message);
+      // An expired session is handled by the auth provider
+      if (err.status !== 401) {
+        toast.error(err.message);
       }
-    };
+    } finally {
+      setLoading(false);
+    }
+  }, [id]);
 
+  useEffect(() => {
     fetchStream();
-  }, [id]);
 
-  useEffect(() => {
-    const unsubscribe = subscribeToStreamEvents(null, (updatedStream) => {
-      if (updatedStream.id === id) {
-        // Events never carry the stream key, so keep the one we have
-        setStream((prev) => ({ ...prev, ...updatedStream }));
+    return watchStream(id, {
+      // Events only carry what changed
+      onStatusChanged: (updatedStream) => {
+        setStream((prev) => prev && { ...prev, ...updatedStream });
         toast.info(`Stream is now ${updatedStream.status.toUpperCase()}`);
-      }
+      },
+      // Changes made while disconnected were missed
+      onReconnect: () =>
+        getStreamById(id, { asUser: true })
+          .then(setStream)
+          .catch(() => {}),
     });
-
-    return () => unsubscribe();
-  }, [id]);
+  }, [id, fetchStream]);
 
   const handleDelete = async () => {
     setDeleting(true);
