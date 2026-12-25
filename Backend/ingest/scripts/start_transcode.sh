@@ -99,7 +99,8 @@ mkdir -p "$output_dir"
 # We wait a bit more strictly here or retry to ensure the file is readable
 source_height=""
 for i in {1..5}; do
-    source_height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 "$input_hls" || true)
+    # HLS input lists the stream twice (once per program), so keep one line
+    source_height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 "$input_hls" | head -n 1 || true)
     if [[ -n "$source_height" ]]; then
         break
     fi

@@ -11,4 +11,8 @@ fi
 conf_dir="/usr/local/nginx/conf"
 sed "s/__HOOKS_SECRET__/$HOOKS_SECRET/g" "$conf_dir/nginx.conf.template" > "$conf_dir/nginx.conf"
 
+# Video left behind if the server was killed during a broadcast would play at
+# the start of the next one.
+find /var/www/html/hls -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+
 exec /usr/local/nginx/sbin/nginx -g "daemon off;"
